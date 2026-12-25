@@ -594,7 +594,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 
 <script>
 // Tăng số phiên bản này mỗi khi cập nhật lại code
-const APP_VERSION = "1.0.4";
+const APP_VERSION = "1.1.0";
 const dict = {
   vi: {
     appTitle: "Note Group",
@@ -1235,12 +1235,96 @@ function fetchWithTimeout(url, options, ms) {
   return fetch(url, opts).finally(function() { clearTimeout(id); });
 }
 
+function getAllOfflineJobKeys() {
+  return dbPromise.then(function(db) {
+    if (!db) return [];
+    return new Promise(function(res) {
+      var tx = db.transaction("queue", "readonly");
+      var store = tx.objectStore("queue");
+      if (store.getAllKeys) {
+        var req = store.getAllKeys();
+        req.onsuccess = function() { res(req.result || []); };
+        req.onerror = function() { res([]); };
+      } else {
+        var reqAll = store.getAll();
+        reqAll.onsuccess = function() {
+          res((reqAll.result || []).map(function(j) { return j.id; }));
+        };
+        reqAll.onerror = function() { res([]); };
+      }
+    });
+  });
+}
+
+function getOfflineJobById(id) {
+  return dbPromise.then(function(db) {
+    if (!db) return null;
+    return new Promise(function(res) {
+      var tx = db.transaction("queue", "readonly");
+      var req = tx.objectStore("queue").get(id);
+      req.onsuccess = function() { res(req.result || null); };
+      req.onerror = function() { res(null); };
+    });
+  });
+}
+
+function dataUrlToBlob(dataUrl) {
+  var arr = dataUrl.split(",");
+  var mime = (arr[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+  var bstr = atob(arr[1]);
+  var n = bstr.length;
+  var u8arr = new Uint8Array(n);
+  while (n--) u8arr[n] = bstr.charCodeAt(n);
+  return new Blob([u8arr], { type: mime });
+}
+
+var useDirectUpload = (location.protocol === "http:" || location.protocol === "https:");
+
 async function uploadSingleJobWithRetry(job, maxRetries) {
   var isOrig = job.qualityMode === "original";
-  var timeoutMs = isOrig ? 45000 : 25000;
+  var timeoutMs = isOrig ? 75000 : 45000;
 
   for (var attempt = 1; attempt <= maxRetries; attempt++) {
     try {
+      if (useDirectUpload) {
+        try {
+          var sRes = await fetchWithTimeout(API, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "getUploadUrl",
+              folderId: job.payload.folderId,
+              fileName: job.payload.fileName,
+              mimeType: "image/jpeg",
+              origin: location.origin
+            })
+          }, 15000);
+
+          if (sRes.ok) {
+            var session = await sRes.json();
+            if (session && session.success && session.uploadUrl) {
+              var blob = dataUrlToBlob(job.payload.base64Data);
+              var putRes = await fetchWithTimeout(session.uploadUrl, {
+                method: "PUT",
+                headers: { "Content-Type": blob.type || "image/jpeg" },
+                body: blob
+              }, timeoutMs);
+
+              if (putRes.ok) {
+                var fileMeta = await putRes.json().catch(function() { return {}; });
+                return { success: true, fileId: fileMeta.id || "" };
+              }
+              throw new Error("Drive PUT HTTP " + putRes.status);
+            }
+          }
+        } catch (directErr) {
+          if (!navigator.onLine) throw directErr;
+          if (directErr && directErr.name === "TypeError") {
+            useDirectUpload = false;
+          }
+        }
+      }
+
       var res = await fetchWithTimeout(API, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1249,88 +1333,94 @@ async function uploadSingleJobWithRetry(job, maxRetries) {
 
       if (!res.ok) throw new Error("HTTP " + res.status);
       var json = await res.json();
-      if (json && json.success) {
-        return json;
-      }
+      if (json && json.success) return json;
       throw new Error((json && json.error) || "Lỗi phản hồi từ Drive");
     } catch (err) {
       if (attempt === maxRetries) throw err;
-      await new Promise(function(r) { setTimeout(r, 800 * attempt); });
+      await new Promise(function(r) { setTimeout(r, 1000 * attempt); });
     }
   }
 }
 
 async function syncOfflineQueue() {
   if (isUploading) return;
-  var queue = await getAllOfflineJobs();
-  if (!queue || queue.length === 0) return;
+  var keys = await getAllOfflineJobKeys();
+  if (!keys || keys.length === 0) return;
+
+  var firstJob = await getOfflineJobById(keys[0]);
+  if (!firstJob) return;
 
   if (!navigator.onLine) {
-    addUploadLog(queue.length + " ảnh", c.nm, "Thiết bị đang ngoại tuyến", "Chưa hoàn thành", queue.length);
-    m("📴 Mất mạng: " + queue.length + " ảnh");
+    addUploadLog(keys.length + " ảnh", firstJob.folderName || c.nm, "Thiết bị đang ngoại tuyến", "Chưa hoàn thành", keys.length);
+    m("📴 Mất mạng: " + keys.length + " ảnh");
     return;
   }
 
   isUploading = true;
   try {
-    var total = queue.length;
+    var total = keys.length;
     var doneCount = 0;
     var cursor = 0;
-    var batchFolderName = queue.at(0).folderName || c.nm;
-    var batchStart = queue.at(0).startTime || getRealTimeStr();
+    var lastErrMsg = "";
+    var batchFolderName = firstJob.folderName || c.nm;
+    var batchStart = firstJob.startTime || getRealTimeStr();
 
-    var hasOrig = queue.some(function(j) { return j.qualityMode === "original"; });
-    var CONCURRENCY = hasOrig ? 3 : 6;
+    var isOrig = firstJob.qualityMode === "original";
+    var firstSize = (firstJob.payload && firstJob.payload.base64Data) ? firstJob.payload.base64Data.length : 0;
+    var CONCURRENCY = !isOrig ? 4 : (firstSize < 5500000 ? 3 : 2);
+    firstJob = null;
+
     m("Đang tải: 0/" + total);
 
     async function worker() {
-      while (cursor < queue.length) {
+      while (cursor < keys.length) {
         if (!navigator.onLine) break;
-        var index = cursor++;
-        var job = queue.at(index);
+        var keyId = keys[cursor++];
+        var job = await getOfflineJobById(keyId);
+        if (!job) continue;
 
         try {
-          await uploadSingleJobWithRetry(job, 3);
+          await uploadSingleJobWithRetry(job, 2);
           c.img = job.folderUrl;
-          await deleteOfflineJob(job.id);
+          await deleteOfflineJob(keyId);
+          job = null;
           doneCount++;
           if (doneCount < total) {
-            m(doneCount + " / " + total);
+            m("Đang tải: " + doneCount + "/" + total);
           } else {
             m("✓ Đã lưu xong " + total + "/" + total + "!");
           }
         } catch (err) {
-          var errMsg = (!navigator.onLine)
+          lastErrMsg = (!navigator.onLine)
             ? "Mất kết nối mạng"
             : (err && err.name === "AbortError" ? "Quá thời gian chờ (Timeout)" : (err.message || "Lỗi mạng/Server"));
-          addUploadLog(job.payload.fileName, job.folderName, errMsg, "Chưa hoàn thành", total);
+          job = null;
         }
       }
     }
 
-    var workers = new Array();
+    var workers = [];
     for (var w = 0; w < Math.min(CONCURRENCY, total); w++) {
       workers.push(worker());
     }
     await Promise.all(workers);
 
-    var remaining = await getAllOfflineJobs();
-    if (remaining.length === 0) {
+    var remainingKeys = await getAllOfflineJobKeys();
+    if (remainingKeys.length === 0) {
       addUploadLog(total + " ảnh", batchFolderName, "", "Hoàn thành", total, batchStart, getRealTimeStr());
       m("✓ Đã lưu xong " + total + "/" + total + "!");
       setTimeout(function() { m(""); }, 1500);
     } else if (!navigator.onLine) {
-      addUploadLog("Còn lại " + remaining.length + " ảnh", batchFolderName, "Tạm dừng do mất mạng", "Chưa hoàn thành", total, batchStart, getRealTimeStr());
-      m("📴 Mất mạng: còn " + remaining.length + " ảnh");
+      addUploadLog("Còn lại " + remainingKeys.length + " ảnh", batchFolderName, "Tạm dừng do mất mạng", "Chưa hoàn thành", total, batchStart, getRealTimeStr());
+      m("📴 Mất mạng: còn " + remainingKeys.length + " ảnh");
     } else {
-      m("⚠ Chưa hoàn thành " + remaining.length + " ảnh");
+      addUploadLog("Còn lại " + remainingKeys.length + " ảnh", batchFolderName, lastErrMsg || "Lỗi mạng/Server", "Chưa hoàn thành", total, batchStart, getRealTimeStr());
+      m("⚠ Chưa hoàn thành " + remainingKeys.length + " ảnh");
     }
-
   } finally {
     isUploading = false;
   }
 }
-
 function detectUltraWideLens() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
   navigator.mediaDevices.enumerateDevices().then(function(devs) {

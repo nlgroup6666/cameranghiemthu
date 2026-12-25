@@ -594,8 +594,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 
 <script>
 // Tăng số phiên bản này mỗi khi cập nhật lại code
-const APP_VERSION = "1.0.1";
-
+const APP_VERSION = "1.0.4";
 const dict = {
   vi: {
     appTitle: "Note Group",
@@ -1812,27 +1811,112 @@ function updateAddrModeUI() {
   }
 }
 
-function switchAutoGPS() { isManualMode = false; try { localStorage.setItem("nt_manual_mode", "0"); } catch (e) {} updateAddrModeUI(); autoAddressGPS(false); }
-function switchManualAdd() { isManualMode = true; var txt = document.getElementById("tN"); try { localStorage.setItem("nt_manual_mode", "1"); localStorage.setItem("nt_manual_addr", txt.value); } catch (e) {} updateAddrModeUI(); txt.focus(); drawWM(); }
+var gpsWatchId = null, gpsStopTimer = null, bestAcc = Infinity;
+
+function stopGPSWatch() {
+  if (gpsWatchId !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+  if (gpsStopTimer) {
+    clearTimeout(gpsStopTimer);
+    gpsStopTimer = null;
+  }
+}
+
+function finalizeGPSFix(silent) {
+  stopGPSWatch();
+  if (isManualMode || !lastLat || !lastLon) return;
+  c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
+  if (c.s) drawWM(true);
+  if (!silent) m("Đang tải địa chỉ (±" + Math.round(bestAcc) + "m)...");
+  reverseGeocodeVN(lastLat, lastLon, silent);
+}
+
+function switchAutoGPS() {
+  isManualMode = false;
+  try { localStorage.setItem("nt_manual_mode", "0"); } catch (e) {}
+  updateAddrModeUI();
+  autoAddressGPS(false);
+}
+
+function switchManualAdd() {
+  stopGPSWatch();
+  isManualMode = true;
+  var txt = DOM.tN;
+  try { localStorage.setItem("nt_manual_mode", "1"); localStorage.setItem("nt_manual_addr", txt.value); } catch (e) {}
+  updateAddrModeUI();
+  txt.focus();
+  drawWM(true);
+}
+
 function onAddrTyping() {
+  stopGPSWatch();
   if (!isManualMode) { isManualMode = true; try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {} updateAddrModeUI(); }
-  try { localStorage.setItem("nt_manual_addr", document.getElementById("tN").value); } catch (e) {} drawWM();
+  try { localStorage.setItem("nt_manual_addr", DOM.tN.value); } catch (e) {}
+  drawWM(true);
 }
 
 function autoAddressGPS(silent) {
   if (isManualMode) return;
   if (!navigator.geolocation) { if (!silent) alert("Trình duyệt không hỗ trợ GPS!"); return; }
-  if (!silent) { m("Đang lấy tọa độ GPS..."); lastLat = 0; lastLon = 0; }
-  navigator.geolocation.getCurrentPosition(function(p) {
-    if (isManualMode) return;
-    lastLat = p.coords.latitude;
-    lastLon = p.coords.longitude;
-    c.g = "GPS: " + lastLat.toFixed(5) + ", " + lastLon.toFixed(5);
-    if (!silent) m("Đang tải danh sách địa chỉ lân cận...");
-    reverseGeocodeVN(lastLat, lastLon, silent);
-  }, function(err) { if (!silent) { m(""); alert("Safari chưa cấp quyền GPS (Mã lỗi: " + err.code + ")!"); } }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
-}
 
+  stopGPSWatch();
+  bestAcc = Infinity;
+  lastLat = 0;
+  lastLon = 0;
+
+  if (!silent) m("Đang định vị GPS chính xác...");
+
+  var hasFinalized = false;
+  var finishOnce = function() {
+    if (hasFinalized) return;
+    hasFinalized = true;
+    finalizeGPSFix(silent);
+  };
+
+  gpsWatchId = navigator.geolocation.watchPosition(
+    function(p) {
+      if (isManualMode) { stopGPSWatch(); return; }
+      var acc = (p.coords && typeof p.coords.accuracy === "number") ? p.coords.accuracy : 9999;
+
+      if (acc < bestAcc || !lastLat) {
+        bestAcc = acc;
+        lastLat = p.coords.latitude;
+        lastLon = p.coords.longitude;
+        c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
+        if (c.s) drawWM(true);
+      }
+
+      if (!silent && acc > 20) {
+        m("Đang khóa GPS (±" + Math.round(bestAcc) + "m)...");
+      }
+
+      if (acc <= 20) {
+        finishOnce();
+      }
+    },
+    function(err) {
+      stopGPSWatch();
+      if (lastLat && lastLon) {
+        finishOnce();
+      } else if (!silent) {
+        m("");
+        alert("Chưa lấy được GPS (Mã lỗi: " + err.code + "). Hãy bật Vị trí chính xác (Precise Location) trên điện thoại!");
+      }
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+
+  gpsStopTimer = setTimeout(function() {
+    if (lastLat && lastLon) {
+      finishOnce();
+    } else {
+      stopGPSWatch();
+      if (!silent) m("");
+    }
+  }, 6500);
+}
 function toggleLang() {
   curLang = (curLang === "vi") ? "en" : "vi";
   try { localStorage.setItem("nt_lang", curLang); } catch (e) {}

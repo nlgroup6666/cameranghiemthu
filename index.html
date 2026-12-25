@@ -13,18 +13,10 @@
 .login-box input{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,252,.35);color:#fff;padding:12px;border-radius:12px;font-size:15px;outline:none}
 .login-box input:focus{border-color:#38bdf8}
 
-/* POPUP CẬP NHẬT KÍNH MỜ (GLASSMORPHISM) */
-.update-overlay{position:fixed;inset:0;background:rgba(10,16,26,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:250;display:none;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease}
-.update-box{width:100%;max-width:330px;background:rgba(15,32,52,.94);border:1.5px solid rgba(56,189,248,.5);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.85),0 0 25px rgba(14,165,233,.25)}
-.update-icon{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#38bdf8,#0284c7);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 8px 20px rgba(2,132,199,.5)}
-.update-ver-badge{background:rgba(52,199,89,.18);border:1px solid rgba(52,199,89,.45);color:#34c759;font-size:12px;font-weight:800;padding:4px 12px;border-radius:20px}
-.update-actions{display:flex;gap:10px;width:100%;margin-top:6px}
-@keyframes fadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#12161f;color:#fff;height:100dvh;width:100vw;overflow:hidden;position:relative;user-select:none}
 
-#msg{position:fixed;top:max(74px,calc(env(safe-area-inset-top) + 64px));left:50%;transform:translateX(-50%);background:rgba(15,32,52,.94);border:1px solid rgba(125,211,252,.5);color:#fff;padding:6px 14px;border-radius:16px;font-size:12px;font-weight:700;z-index:260;display:none;box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap}
+#msg{position:fixed;top:max(74px,calc(env(safe-area-inset-top) + 64px));left:50%;transform:translateX(-50%);background:rgba(15,32,52,.94);border:1px solid rgba(125,211,252,.5);color:#fff;padding:6px 14px;border-radius:16px;font-size:12px;font-weight:700;z-index:120;display:none;box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap}
 
 /* NỀN CHÍNH XANH DA TRỜI TƯƠI BÓNG & KHUNG BO GÓC */
 .cam-stage{
@@ -213,10 +205,6 @@ button:active{opacity:.75}
 }
 .shutter:active .shutter-in{transform:scale(.86);background:#ffcc00}
 
-/* POPUP THÔNG BÁO CẬP NHẬT KÍNH MỜ */
-.update-overlay{position:fixed;inset:0;background:rgba(10,16,26,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:250;display:none;align-items:center;justify-content:center;padding:20px}
-.update-box{width:100%;max-width:320px;background:rgba(15,32,52,.94);border:1.5px solid rgba(56,189,248,.55);border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;gap:14px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,.85)}
-
 /* CHẾ ĐỘ MÀN HÌNH NGANG (LANDSCAPE - CÂN ĐỐI TỶ LỆ CHUẨN) */
 @media (orientation: landscape) {
   .burst-stage{top:44px;bottom:6px;left:max(10px,env(safe-area-inset-left));right:122px}
@@ -291,7 +279,7 @@ button:active{opacity:.75}
 .pane.active{display:flex}
 .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(125,211,252,.2);font-size:14px}
 textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,252,.35);color:#fff;padding:10px;border-radius:10px;font-size:14px}
-
+  /* Mặc định (Màn hình dọc): 4 icon to rõ 34px */
 .tool-btn svg {
   width: 34px !important;
   height: 34px !important;
@@ -299,6 +287,8 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 .tool-btn[onclick="openBurstCam()"] svg {
   transform: scale(1.22);
 }
+
+/* Khi xoay ngang: 4 icon thu gọn về 30px cho cân đối */
 @media (orientation: landscape) {
   .tool-btn svg {
     width: 30px !important;
@@ -308,20 +298,6 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 </style>
 </head>
 <body>
-
-<!-- POPUP HỎI CẬP NHẬT PHIÊN BẢN MỚI -->
-<div id="updateOverlay" class="update-overlay">
-  <div class="update-box">
-    <div style="font-size:34px;line-height:1">🚀</div>
-    <strong id="lblUpdateTitle" style="font-size:18px;color:#38bdf8">Có phiên bản mới!</strong>
-    <p id="lblUpdateDesc" style="font-size:13px;color:#e0f2fe;line-height:1.45">Đã có bản cập nhật mới cho ứng dụng. Bạn có muốn cập nhật ngay bây giờ không?</p>
-    <div style="display:flex;gap:10px;margin-top:4px">
-      <button type="button" id="btnUpdateLater" style="flex:1;padding:11px;background:rgba(30,58,95,.85);color:#bae6fd" onclick="dismissUpdateModal()">Để sau</button>
-      <button type="button" id="btnUpdateNow" class="green" style="flex:1.3;padding:11px;font-size:14px" onclick="confirmUpdateNow()">Cập nhật ngay</button>
-    </div>
-  </div>
-</div>
-
 <div id="loginOverlay" class="login-overlay">
   <div class="login-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -335,6 +311,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
     </div>
     <button type="button" id="btnLoginSubmit" class="blue" style="padding:12px;font-size:15px" onclick="doLogin()">Đăng nhập</button>
     <div id="loginStatus" style="font-size:12px;color:#ff3b30;text-align:center;min-height:16px"></div>
+    <div id="lblLoginVer" style="font-size:11px;color:#7dd3fc;text-align:center;opacity:.85"></div>
   </div>
 </div>
 
@@ -504,6 +481,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
             <stop offset="100%" stop-color="#FFFFFF"/>
           </linearGradient>
         </defs>
+        <!-- Thân bánh răng 8 răng bo vát mềm -->
         <g fill="url(#gearGray)">
           <path d="M43 8 H57 L59 19 H41 Z" rx="3"/>
           <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(45 50 50)"/>
@@ -515,6 +493,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
           <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(315 50 50)"/>
           <circle cx="50" cy="50" r="34"/>
         </g>
+        <!-- Vòng viền trắng sáng & lõi tròn xanh dương -->
         <circle cx="50" cy="50" r="22" fill="url(#whiteRing)"/>
         <circle cx="50" cy="50" r="14.5" fill="url(#coreBlue)"/>
       </svg>
@@ -526,14 +505,12 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 <div id="pan" class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px">
     <span id="lblSettingsTitle" style="font-weight:700;font-size:15px;flex:1">Cài đặt & CMS</span>
+    <span id="lblAppVer" onclick="forceUpdateApp()" title="Bấm để tải lại phiên bản mới nhất" style="font-size:11px;color:#7dd3fc;background:rgba(10,22,38,.9);padding:4px 8px;border-radius:8px;border:1px solid rgba(125,211,252,.25);cursor:pointer"></span>
     <button type="button" id="btnSettingsDone" class="blue mini-btn" onclick="tPan()">Xong</button>
   </div>
-  <div id="userAccountBar" style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(10,22,38,.9);padding:8px 12px;border-radius:10px;margin-bottom:10px;border:1px solid rgba(125,211,252,.25)">
-    <span style="font-size:13px;color:#34c759;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">👤 <span id="lblCurrentUser">Tài khoản</span> <small id="lblAppVer" style="color:#7dd3fc;font-weight:600"></small></span>
-    <div style="display:flex;gap:6px;flex-shrink:0">
-      <button type="button" id="btnCheckUpdate" class="mini-btn blue" onclick="checkAppUpdate(true)">🔄 Cập nhật</button>
-      <button type="button" id="btnLogout" class="mini-btn" style="background:#ff3b30;color:#fff" onclick="doLogout()">Đăng xuất</button>
-    </div>
+  <div id="userAccountBar" style="display:flex;justify-content:space-between;align-items:center;background:rgba(10,22,38,.9);padding:8px 12px;border-radius:10px;margin-bottom:10px;border:1px solid rgba(125,211,252,.25)">
+    <span style="font-size:13px;color:#34c759;font-weight:700">👤 <span id="lblCurrentUser">Tài khoản</span></span>
+    <button type="button" id="btnLogout" class="mini-btn" style="background:#ff3b30;color:#fff" onclick="doLogout()">Đăng xuất</button>
   </div>
   <div class="tabs">
     <button type="button" id="tabPos" class="tab" onclick="tab(0,this)">Vị trí</button>
@@ -545,7 +522,6 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
   </div>
   <div class="pane" id="p0">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button type="button" id="btnTopLeft" onclick="sPos('pos-tl')">Trên Trái</button>
       <button type="button" id="btnTopLeft" onclick="sPos('pos-tl')">Trên Trái</button>
       <button type="button" id="btnTopRight" onclick="sPos('pos-tr')">Trên Phải</button>
       <button type="button" id="btnBotLeft" onclick="sPos('pos-bl')">Dưới Trái</button>
@@ -596,7 +572,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
     <!-- PHẦN 2: BÁO CÁO DRIVE HIỆN CÓ CỦA BẠN -->
     <div id="lblCmsTitle" style="font-size:13px;color:#ffcc00;font-weight:700;text-align:center;margin-top:4px">Báo Cáo Drive</div>
     <div style="display:flex;gap:6px">
-      <button type="button" id="btnOpenSheets" class="blue" style="flex:1;padding:10px 4px;font-size:12px;white-space:nowrap" onclick="window.open('https://google.com')">Mở sheet</button>
+      <button type="button" id="btnOpenSheets" class="blue" style="flex:1;padding:10px 4px;font-size:12px;white-space:nowrap" onclick="window.open('https://docs.google.com/spreadsheets/d/1wCRwdFHlhcyi5uauVIluATC_lXVl2m8kfNW1vfEgE4Y/edit?usp=drivesdk')">Mở sheet</button>
       <button type="button" id="btnRunReport" class="green" style="flex:1;padding:10px 4px;font-size:12px;white-space:nowrap" onclick="runCmsReport()">1. Báo Cáo</button>
       <button type="button" id="btnToggleSelect" class="orange" style="flex:1.15;padding:10px 4px;font-size:12px;white-space:nowrap" onclick="loadCmsTaskList()">2. Chọn / Bỏ Chọn</button>
     </div>
@@ -617,104 +593,8 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 </div>
 
 <script>
-// ============================================================
-// CẤU HÌNH PHIÊN BẢN: ĐỔI SỐ NÀY MỖI KHI BẠN CHỈNH SỬA CODE
-// ============================================================
-var APP_VERSION = "2026.12.25.03";
-var pendingServerVersion = "";
-var dismissedVersion = "";
-
-function forceReloadLatest(newVer) {
-  try {
-    localStorage.setItem("nt_app_version", newVer || APP_VERSION);
-    if ("caches" in window) {
-      caches.keys().then(function(names) {
-        names.forEach(function(name) { caches.delete(name); });
-      });
-    }
-  } catch (e) {}
-  var url = new URL(window.location.href);
-  url.searchParams.set("v", Date.now());
-  window.location.replace(url.toString());
-}
-
-function showUpdateModal(serverVer) {
-  pendingServerVersion = serverVer;
-  var titleEl = document.getElementById("lblUpdateTitle");
-  var descEl = document.getElementById("lblUpdateDesc");
-  var laterBtn = document.getElementById("btnUpdateLater");
-  var nowBtn = document.getElementById("btnUpdateNow");
-  if (titleEl) titleEl.innerText = (curLang === "en") ? "New Update Available!" : "Có phiên bản mới!";
-  if (descEl) {
-    descEl.innerText = (curLang === "en")
-      ? "Version v" + serverVer + " is ready (Current: v" + APP_VERSION + "). Would you like to update now?"
-      : "Phiên bản v" + serverVer + " đã sẵn sàng (Hiện tại: v" + APP_VERSION + "). Bạn có muốn cập nhật ngay không?";
-  }
-  if (laterBtn) laterBtn.innerText = (curLang === "en") ? "Later" : "Để sau";
-  if (nowBtn) nowBtn.innerText = (curLang === "en") ? "Update Now" : "Cập nhật ngay";
-  var ov = document.getElementById("updateOverlay");
-  if (ov) ov.style.display = "flex";
-}
-
-function dismissUpdateModal() {
-  dismissedVersion = pendingServerVersion;
-  var ov = document.getElementById("updateOverlay");
-  if (ov) ov.style.display = "none";
-}
-
-function confirmUpdateNow() {
-  var ov = document.getElementById("updateOverlay");
-  if (ov) ov.style.display = "none";
-  m((curLang === "en" ? "Updating to v" : "🚀 Đang nâng cấp lên bản ") + pendingServerVersion + "...");
-  setTimeout(function() { forceReloadLatest(pendingServerVersion); }, 400);
-}
-
-function checkAppUpdate(manual) {
-  if (!navigator.onLine) {
-    if (manual) alert(curLang === "en" ? "You are offline, cannot check for updates!" : "Thiết bị đang ngoại tuyến, không thể kiểm tra bản cập nhật!");
-    return;
-  }
-  if (manual) m(curLang === "en" ? "Checking for updates..." : "Đang kiểm tra phiên bản mới...");
-
-  var checkUrl = window.location.pathname + "?check_ver=" + Date.now();
-  fetch(checkUrl, { cache: "no-store" })
-    .then(function(r) { return r.text(); })
-    .then(function(htmlText) {
-      if (manual) m("");
-      var match = htmlText.match(/var\s+APP_VERSION\s*=\s*["']([^"']+)["']/);
-      if (match && match[1]) {
-        var serverVer = match[1];
-        if (serverVer !== APP_VERSION) {
-          if (!manual && dismissedVersion === serverVer) return;
-          showUpdateModal(serverVer);
-        } else if (manual) {
-          alert(curLang === "en"
-            ? "✓ You are using the latest version (v" + APP_VERSION + ")!"
-            : "✓ Bạn đang sử dụng phiên bản mới nhất (v" + APP_VERSION + ")!");
-        }
-      } else if (manual) {
-        forceReloadLatest(APP_VERSION);
-      }
-    })
-    .catch(function() {
-      if (manual) {
-        m("");
-        forceReloadLatest(APP_VERSION);
-      }
-    });
-}
-
-window.addEventListener("DOMContentLoaded", function() {
-  var verEl = document.getElementById("lblAppVer");
-  if (verEl) verEl.innerText = "(v" + APP_VERSION + ")";
-  setTimeout(function() { checkAppUpdate(false); }, 1500);
-});
-
-document.addEventListener("visibilitychange", function() {
-  if (document.visibilityState === "visible" && !isUploading && stagedPhotos.length === 0) {
-    checkAppUpdate(false);
-  }
-});
+// Tăng số phiên bản này mỗi khi cập nhật lại code
+const APP_VERSION = "1.0.1";
 
 const dict = {
   vi: {
@@ -760,7 +640,10 @@ const dict = {
     errLogin: "Sai Tên đăng nhập hoặc Mật khẩu",
     checkingAcc: "Đang kiểm tra tài khoản...",
     openingFolder: "Đang mở thư mục...",
-    placeholderNewFolder: "Hoặc nhập tên tạo Folder mới..."
+    placeholderNewFolder: "Hoặc nhập tên tạo Folder mới...",
+    versionPrefix: "Phiên bản",
+    updatedMsg: "✓ Đã cập nhật phiên bản",
+    confirmReloadUpdate: "Tải lại trang để cập nhật phiên bản mới nhất?"
   },
   en: {
     appTitle: "Note Group",
@@ -805,12 +688,56 @@ const dict = {
     errLogin: "Invalid username or password",
     checkingAcc: "Checking account...",
     openingFolder: "Opening folder...",
-    placeholderNewFolder: "Or enter name to create new Folder..."
+    placeholderNewFolder: "Or enter name to create new Folder...",
+    versionPrefix: "Version",
+    updatedMsg: "✓ Updated to version",
+    confirmReloadUpdate: "Reload app to fetch the latest version?"
   }
 };
 
 var curLang = (new URLSearchParams(location.search).get("lang") === "en") ? "en" : "vi";
 function t(k) { return (dict[curLang] && dict[curLang][k]) || dict.vi[k] || k; }
+
+function renderVersionLabels() {
+  var loginVer = document.getElementById("lblLoginVer");
+  var appVer = document.getElementById("lblAppVer");
+  if (loginVer) loginVer.innerText = t("versionPrefix") + " v" + APP_VERSION;
+  if (appVer) appVer.innerText = "v" + APP_VERSION + " ↻";
+}
+
+function initAppVersion() {
+  renderVersionLabels();
+  try {
+    var prevVer = localStorage.getItem("nt_app_version");
+    if (prevVer && prevVer !== APP_VERSION) {
+      if ("caches" in window) {
+        caches.keys().then(function(keys) {
+          keys.forEach(function(k) { caches.delete(k); });
+        }).catch(function() {});
+      }
+      m(t("updatedMsg") + " v" + APP_VERSION);
+      setTimeout(function() { m(""); }, 3000);
+    }
+    localStorage.setItem("nt_app_version", APP_VERSION);
+  } catch (e) {}
+}
+
+function forceUpdateApp() {
+  if (!confirm(t("confirmReloadUpdate"))) return;
+  var reloadUrl = function() {
+    var url = new URL(location.href);
+    url.searchParams.set("_v", Date.now());
+    location.replace(url.toString());
+  };
+  if ("caches" in window) {
+    caches.keys()
+      .then(function(keys) { return Promise.all(keys.map(function(k) { return caches.delete(k); })); })
+      .then(reloadUrl)
+      .catch(reloadUrl);
+  } else {
+    reloadUrl();
+  }
+}
 
 function applyLang() {
   document.title = t("appTitle");
@@ -858,9 +785,10 @@ function applyLang() {
   setTxt("btnAutoGPS", t("getGps"));
   setTxt("btnManualAdd", t("manualAdd"));
   setTxt("lblOpacity", t("tabOpacity"));
+  renderVersionLabels();
 }
 
-var API = "https://google.com";
+var API = "https://script.google.com/macros/s/AKfycbwXaft3EPMPrdYJS876ThIBEENEo1UxUmZiU3mhgvccoXOrngPyS-zVsUwzXARb7PM5/exec";
 var c = { id: "", nm: "", url: "", curParent: "", lv3List: new Array(), img: "", r: false, s: false, p: "pos-br", g: "GPS: Đang định vị..." };
 var isManualMode = false, lastLat = 0, lastLon = 0;
 var stagedPhotos = new Array(), isUploading = false, totalSaved = 0, isSnapping = false;
@@ -1001,7 +929,6 @@ function submitNewCustomerLink() {
     });
 }
 
-function pickLv1() {
 function pickLv1() {
   var s = document.getElementById("selLv1"), o = s.options.item(s.selectedIndex), s2 = document.getElementById("selLv2"), r3 = document.getElementById("rowLv3");
   r3.style.display = "none";
@@ -1735,7 +1662,7 @@ function onFiles(inp) {
 }
 
 function lDrv() {
-  window.open(c.url || "https://google.com", "_blank");
+  window.open(c.url || "https://drive.google.com/drive/folders/1oY-kM427Kji7B0FkGisBnq6bsxSDW_5g", "_blank");
 }
 
 var cmsTasksData = new Array();
@@ -1990,6 +1917,7 @@ function doLogout() {
   document.getElementById("loginOverlay").style.display = "flex";
 }
 
+initAppVersion();
 checkAuth();
 loadQualityPref();
 applyLang();

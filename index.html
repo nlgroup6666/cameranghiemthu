@@ -1901,8 +1901,9 @@ function updateAddrModeUI() {
   }
 }
 
+ar gpsWatchId = null ... đến hết autoAddressGPS) bằng thuật toán lọc nhiễu đa điểm và hội tụ chính xác nhất dưới đây:
+JavaScript
 var gpsWatchId = null, gpsWaitTimer = null, gpsMaxTimer = null, bestAcc = Infinity;
-var TARGET_GPS_ACC = 20;
 
 function stopGPSWatch() {
   if (gpsWatchId !== null && navigator.geolocation) {
@@ -1913,16 +1914,26 @@ function stopGPSWatch() {
   if (gpsMaxTimer) { clearTimeout(gpsMaxTimer); gpsMaxTimer = null; }
 }
 
-function applyGPSFix(silent, isAccurateEnough) {
-  if (isManualMode || !lastLat || !lastLon) return;
-  c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
-  if (c.s) drawWM(true);
-  if (!silent) {
-    m(isAccurateEnough
-      ? ("✓ GPS chuẩn (±" + Math.round(bestAcc) + "m), đang tải địa chỉ...")
-      : ("⚠ Tạm lấy (±" + Math.round(bestAcc) + "m), đang chờ ±" + TARGET_GPS_ACC + "m..."));
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  var R = 6371000;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+    + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+    * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function updateGpsDebugUI(lat, lon, acc) {
+  var lbl = document.getElementById("lblGpsLive");
+  var lnk = document.getElementById("lnkGpsMap");
+  if (lbl) {
+    lbl.innerText = "GPS: " + lat.toFixed(6) + ", " + lon.toFixed(6) + " (±" + Math.round(acc) + "m)";
   }
-  reverseGeocodeVN(lastLat, lastLon, silent);
+  if (lnk) {
+    lnk.href = "https://maps.google.com/?q=" + lat.toFixed(6) + "," + lon.toFixed(6);
+    lnk.style.display = "inline";
+  }
 }
 
 function switchAutoGPS() {
@@ -1958,67 +1969,141 @@ function autoAddressGPS(silent) {
   lastLat = 0;
   lastLon = 0;
 
-  if (!silent) m("Đang khóa GPS chuẩn ±" + TARGET_GPS_ACC + "m...");
+  var startTs = Date.now();
+  var samples = [];
+  var staleFallback = null;
+  var spikeCount = 0;
+  var lastGeocodeLat = 0, lastGeocodeLon = 0, lastGeocodeAcc = Infinity;
 
-  var lockedTarget = false;
-  var sentTempFix = false;
+  if (!silent) m("Đang thu thập tín hiệu GPS...");
+
+  function pushGeocode(lat, lon, acc, isFinal) {
+    lastGeocodeLat = lat;
+    lastGeocodeLon = lon;
+    lastGeocodeAcc = acc;
+    if (!silent) {
+      m(isFinal
+        ? ("✓ GPS tối ưu (±" + Math.round(acc) + "m)")
+        : ("Đang tinh chỉnh địa chỉ (±" + Math.round(acc) + "m)..."));
+    }
+    reverseGeocodeVN(lat, lon, silent);
+  }
 
   gpsWatchId = navigator.geolocation.watchPosition(
     function(p) {
-      if (isManualMode) { stopGPSWatch(); return; }
-      var acc = (p.coords && typeof p.coords.accuracy === "number") ? p.coords.accuracy : 9999;
+      if (isManualMode || !p || !p.coords) { if (isManualMode) stopGPSWatch(); return; }
+      var acc = (typeof p.coords.accuracy === "number" && p.coords.accuracy > 0) ? p.coords.accuracy : 9999;
+      var ageMs = p.timestamp ? (Date.now() - p.timestamp) : 0;
 
-      if (acc < bestAcc || !lastLat) {
-        bestAcc = acc;
-        lastLat = p.coords.latitude;
-        lastLon = p.coords.longitude;
-        c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
-        if (c.s) drawWM(true);
-      }
-
-      if (bestAcc <= TARGET_GPS_ACC && !lockedTarget) {
-        lockedTarget = true;
-        stopGPSWatch();
-        applyGPSFix(silent, true);
+      // Bỏ qua tọa độ cache cũ quá 10 giây, chỉ giữ dự phòng nếu không có tín hiệu mới
+      if (ageMs > 10000) {
+        if (!staleFallback || acc < staleFallback.acc) {
+          staleFallback = { lat: p.coords.latitude, lon: p.coords.longitude, acc: acc };
+        }
         return;
       }
 
-      if (!silent && !sentTempFix) {
-        m("Đang khóa GPS ±" + TARGET_GPS_ACC + "m (hiện tại ±" + Math.round(bestAcc) + "m)...");
+      // Chống nhiễu dội tín hiệu: nếu nhảy > 35m so với tâm hiện tại, cần 2 mẫu liên tiếp mới xác nhận là di chuyển thật
+      if (lastLat && haversineMeters(lastLat, lastLon, p.coords.latitude, p.coords.longitude) > 35) {
+        spikeCount++;
+        if (spikeCount < 2 && acc >= bestAcc) {
+          return;
+        }
+        samples = [];
+        bestAcc = Infinity;
+        spikeCount = 0;
+      } else {
+        spikeCount = 0;
+      }
+
+      if (acc < bestAcc) bestAcc = acc;
+
+      // Loại bỏ các mẫu sai số quá xấu so với mẫu tốt nhất đã thu được
+      if (samples.length > 0 && acc > Math.max(bestAcc * 1.6, 25)) {
+        if (!silent && !lastGeocodeLat) {
+          m("Đang lọc GPS (tốt nhất ±" + Math.round(bestAcc) + "m)...");
+        }
+        return;
+      }
+
+      samples.push({ lat: p.coords.latitude, lon: p.coords.longitude, acc: acc });
+      if (samples.length > 8) samples.shift();
+
+      // Tính tâm hội tụ theo trọng số nghịch đảo bình phương sai số (1 / acc^2)
+      var sumW = 0, wLat = 0, wLon = 0;
+      for (var i = 0; i < samples.length; i++) {
+        var s = samples[i];
+        var w = 1 / Math.max(s.acc * s.acc, 4);
+        sumW += w;
+        wLat += s.lat * w;
+        wLon += s.lon * w;
+      }
+      lastLat = sumW ? (wLat / sumW) : p.coords.latitude;
+      lastLon = sumW ? (wLon / sumW) : p.coords.longitude;
+
+      c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
+      updateGpsDebugUI(lastLat, lastLon, bestAcc);
+      if (c.s) drawWM(true);
+
+      // Tự động cập nhật địa chỉ khi có đủ mẫu ổn định hoặc độ chính xác cải thiện rõ rệt
+      var elapsed = Date.now() - startTs;
+      var movedSinceGeo = lastGeocodeLat ? haversineMeters(lastGeocodeLat, lastGeocodeLon, lastLat, lastLon) : 999;
+      var accImproved = (lastGeocodeAcc - bestAcc >= 5) || (bestAcc <= lastGeocodeAcc * 0.65);
+
+      if ((samples.length >= 2 || elapsed >= 2000) && (!lastGeocodeLat || movedSinceGeo > 8 || accImproved)) {
+        pushGeocode(lastLat, lastLon, bestAcc, false);
+      } else if (!silent && !lastGeocodeLat) {
+        m("Đang tối ưu GPS (±" + Math.round(bestAcc) + "m)...");
       }
     },
     function(err) {
       stopGPSWatch();
-      if (lastLat && lastLon && !lockedTarget) {
-        applyGPSFix(silent, bestAcc <= TARGET_GPS_ACC);
+      var useLat = lastLat || (staleFallback ? staleFallback.lat : 0);
+      var useLon = lastLon || (staleFallback ? staleFallback.lon : 0);
+      var useAcc = lastLat ? bestAcc : (staleFallback ? staleFallback.acc : 9999);
+      if (useLat && useLon && !lastGeocodeLat) {
+        lastLat = useLat; lastLon = useLon; bestAcc = useAcc;
+        c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
+        updateGpsDebugUI(lastLat, lastLon, bestAcc);
+        pushGeocode(lastLat, lastLon, bestAcc, true);
       } else if (!silent) {
         m("");
         alert("Chưa lấy được GPS (Mã lỗi: " + err.code + "). Hãy bật Vị trí chính xác (Precise Location)!");
       }
     },
-    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
   );
 
-  // Sau 8 giây chưa đạt ±20m thì lấy tạm 1 lần để không treo, nhưng vẫn tiếp tục dò thêm
+  // Sau 3.5 giây nếu chưa gọi địa chỉ lần nào thì lấy theo điểm tốt nhất hiện có
   gpsWaitTimer = setTimeout(function() {
-    if (!lockedTarget && lastLat && lastLon && !sentTempFix) {
-      sentTempFix = true;
-      applyGPSFix(silent, false);
-    }
-  }, 8000);
-
-  // Tối đa 20 giây mới dừng hẳn để tránh hao pin nếu đang ở trong nhà kín / PC
-  gpsMaxTimer = setTimeout(function() {
-    if (!lockedTarget) {
-      stopGPSWatch();
-      if (!silent) {
-        m(lastLat && lastLon
-          ? ("⚠ Chưa đạt ±" + TARGET_GPS_ACC + "m (tốt nhất ±" + Math.round(bestAcc) + "m)")
-          : "");
-        setTimeout(function() { m(""); }, 3000);
+    if (!lastGeocodeLat) {
+      var useLat = lastLat || (staleFallback ? staleFallback.lat : 0);
+      var useLon = lastLon || (staleFallback ? staleFallback.lon : 0);
+      var useAcc = lastLat ? bestAcc : (staleFallback ? staleFallback.acc : 9999);
+      if (useLat && useLon) {
+        lastLat = useLat; lastLon = useLon; bestAcc = useAcc;
+        c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
+        updateGpsDebugUI(lastLat, lastLon, bestAcc);
+        pushGeocode(lastLat, lastLon, bestAcc, false);
       }
     }
-  }, 20000);
+  }, 3500);
+
+  // Thu thập & tinh chỉnh tối đa 14 giây rồi chốt điểm hội tụ cuối cùng và dừng watchPosition
+  gpsMaxTimer = setTimeout(function() {
+    stopGPSWatch();
+    if (lastLat && lastLon) {
+      var movedFinal = lastGeocodeLat ? haversineMeters(lastGeocodeLat, lastGeocodeLon, lastLat, lastLon) : 999;
+      if (!lastGeocodeLat || movedFinal > 3 || bestAcc < lastGeocodeAcc) {
+        pushGeocode(lastLat, lastLon, bestAcc, true);
+      } else if (!silent) {
+        m("✓ GPS tối ưu (±" + Math.round(bestAcc) + "m)");
+        setTimeout(function() { m(""); }, 2000);
+      }
+    } else if (!silent) {
+      m("");
+    }
+  }, 14000);
 }
 function toggleLang() {
   curLang = (curLang === "vi") ? "en" : "vi";

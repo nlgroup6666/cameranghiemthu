@@ -594,7 +594,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 
 <script>
 // Tăng số phiên bản này mỗi khi cập nhật lại code
-const APP_VERSION = "1.1.2";
+const APP_VERSION = "1.1.5";
 const dict = {
   vi: {
     appTitle: "Note Group",
@@ -1901,8 +1901,6 @@ function updateAddrModeUI() {
   }
 }
 
-ar gpsWatchId = null ... đến hết autoAddressGPS) bằng thuật toán lọc nhiễu đa điểm và hội tụ chính xác nhất dưới đây:
-JavaScript
 var gpsWatchId = null, gpsWaitTimer = null, gpsMaxTimer = null, bestAcc = Infinity;
 
 function stopGPSWatch() {
@@ -1924,18 +1922,6 @@ function haversineMeters(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function updateGpsDebugUI(lat, lon, acc) {
-  var lbl = document.getElementById("lblGpsLive");
-  var lnk = document.getElementById("lnkGpsMap");
-  if (lbl) {
-    lbl.innerText = "GPS: " + lat.toFixed(6) + ", " + lon.toFixed(6) + " (±" + Math.round(acc) + "m)";
-  }
-  if (lnk) {
-    lnk.href = "https://maps.google.com/?q=" + lat.toFixed(6) + "," + lon.toFixed(6);
-    lnk.style.display = "inline";
-  }
-}
-
 function switchAutoGPS() {
   isManualMode = false;
   try { localStorage.setItem("nt_manual_mode", "0"); } catch (e) {}
@@ -1946,7 +1932,7 @@ function switchAutoGPS() {
 function switchManualAdd() {
   stopGPSWatch();
   isManualMode = true;
-  var txt = DOM.tN;
+  var txt = document.getElementById("tN");
   try { localStorage.setItem("nt_manual_mode", "1"); localStorage.setItem("nt_manual_addr", txt.value); } catch (e) {}
   updateAddrModeUI();
   txt.focus();
@@ -1955,8 +1941,9 @@ function switchManualAdd() {
 
 function onAddrTyping() {
   stopGPSWatch();
+  var txt = document.getElementById("tN");
   if (!isManualMode) { isManualMode = true; try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {} updateAddrModeUI(); }
-  try { localStorage.setItem("nt_manual_addr", DOM.tN.value); } catch (e) {}
+  try { localStorage.setItem("nt_manual_addr", txt.value); } catch (e) {}
   drawWM(true);
 }
 
@@ -1995,7 +1982,6 @@ function autoAddressGPS(silent) {
       var acc = (typeof p.coords.accuracy === "number" && p.coords.accuracy > 0) ? p.coords.accuracy : 9999;
       var ageMs = p.timestamp ? (Date.now() - p.timestamp) : 0;
 
-      // Bỏ qua tọa độ cache cũ quá 10 giây, chỉ giữ dự phòng nếu không có tín hiệu mới
       if (ageMs > 10000) {
         if (!staleFallback || acc < staleFallback.acc) {
           staleFallback = { lat: p.coords.latitude, lon: p.coords.longitude, acc: acc };
@@ -2003,7 +1989,6 @@ function autoAddressGPS(silent) {
         return;
       }
 
-      // Chống nhiễu dội tín hiệu: nếu nhảy > 35m so với tâm hiện tại, cần 2 mẫu liên tiếp mới xác nhận là di chuyển thật
       if (lastLat && haversineMeters(lastLat, lastLon, p.coords.latitude, p.coords.longitude) > 35) {
         spikeCount++;
         if (spikeCount < 2 && acc >= bestAcc) {
@@ -2018,7 +2003,6 @@ function autoAddressGPS(silent) {
 
       if (acc < bestAcc) bestAcc = acc;
 
-      // Loại bỏ các mẫu sai số quá xấu so với mẫu tốt nhất đã thu được
       if (samples.length > 0 && acc > Math.max(bestAcc * 1.6, 25)) {
         if (!silent && !lastGeocodeLat) {
           m("Đang lọc GPS (tốt nhất ±" + Math.round(bestAcc) + "m)...");
@@ -2029,7 +2013,6 @@ function autoAddressGPS(silent) {
       samples.push({ lat: p.coords.latitude, lon: p.coords.longitude, acc: acc });
       if (samples.length > 8) samples.shift();
 
-      // Tính tâm hội tụ theo trọng số nghịch đảo bình phương sai số (1 / acc^2)
       var sumW = 0, wLat = 0, wLon = 0;
       for (var i = 0; i < samples.length; i++) {
         var s = samples[i];
@@ -2042,10 +2025,8 @@ function autoAddressGPS(silent) {
       lastLon = sumW ? (wLon / sumW) : p.coords.longitude;
 
       c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
-      updateGpsDebugUI(lastLat, lastLon, bestAcc);
       if (c.s) drawWM(true);
 
-      // Tự động cập nhật địa chỉ khi có đủ mẫu ổn định hoặc độ chính xác cải thiện rõ rệt
       var elapsed = Date.now() - startTs;
       var movedSinceGeo = lastGeocodeLat ? haversineMeters(lastGeocodeLat, lastGeocodeLon, lastLat, lastLon) : 999;
       var accImproved = (lastGeocodeAcc - bestAcc >= 5) || (bestAcc <= lastGeocodeAcc * 0.65);
@@ -2064,7 +2045,6 @@ function autoAddressGPS(silent) {
       if (useLat && useLon && !lastGeocodeLat) {
         lastLat = useLat; lastLon = useLon; bestAcc = useAcc;
         c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
-        updateGpsDebugUI(lastLat, lastLon, bestAcc);
         pushGeocode(lastLat, lastLon, bestAcc, true);
       } else if (!silent) {
         m("");
@@ -2074,7 +2054,6 @@ function autoAddressGPS(silent) {
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
   );
 
-  // Sau 3.5 giây nếu chưa gọi địa chỉ lần nào thì lấy theo điểm tốt nhất hiện có
   gpsWaitTimer = setTimeout(function() {
     if (!lastGeocodeLat) {
       var useLat = lastLat || (staleFallback ? staleFallback.lat : 0);
@@ -2083,13 +2062,11 @@ function autoAddressGPS(silent) {
       if (useLat && useLon) {
         lastLat = useLat; lastLon = useLon; bestAcc = useAcc;
         c.g = "GPS: " + lastLat.toFixed(6) + ", " + lastLon.toFixed(6);
-        updateGpsDebugUI(lastLat, lastLon, bestAcc);
         pushGeocode(lastLat, lastLon, bestAcc, false);
       }
     }
   }, 3500);
 
-  // Thu thập & tinh chỉnh tối đa 14 giây rồi chốt điểm hội tụ cuối cùng và dừng watchPosition
   gpsMaxTimer = setTimeout(function() {
     stopGPSWatch();
     if (lastLat && lastLon) {

@@ -2292,42 +2292,178 @@ function checkAuth() {
   document.getElementById("loginOverlay").style.display = "flex";
 }
 
-function doLogin() {
-  var u = document.getElementById("inpUser").value.trim();
-  var p = document.getElementById("inpPass").value.trim();
-  var st = document.getElementById("loginStatus");
-  if (!u || !p) { st.style.color = "#ff3b30"; st.innerText = t("errLogin"); return; }
+function resolveUserJsonUrl() {
+  var base = "";
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    base = location.href;
+  } else if (document.referrer && /^https?:\/\//i.test(document.referrer)) {
+    base = document.referrer;
+  }
+  if (!base) return null;
+  var url = new URL("user.json", base);
+  url.searchParams.set("t", Date.now());
+  return url.toString();
+}
 
-  st.style.color = "#38bdf8";
-  st.innerText = t("checkingAcc");
+function finishLoginSuccess(userLabel) {
+  try {
+    localStorage.setItem("nt_logged_in", "1");
+    localStorage.setItem("nt_logged_user", userLabel);
+  } catch (e) {}
+  document.getElementById("loginOverlay").style.display = "none";
+  document.getElementById("loginStatus").innerText = "";
+  updateUserUI();
+}
 
-  fetch("./user.json?t=" + Date.now())
+function verifyViaUserJson(mode, u, p, email) {
+  var userUrl = resolveUserJsonUrl();
+  if (!userUrl) return Promise.reject(new Error(location.protocol));
+  return fetch(userUrl)
     .then(function(r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
     .then(function(data) {
-      var isValid = Array.isArray(data) && data.some(function(acc) {
-        return acc.user === u && String(acc.pass) === p;
-      });
-
-      if (isValid) {
-        try {
-          localStorage.setItem("nt_logged_in", "1");
-          localStorage.setItem("nt_logged_user", u);
-        } catch (e) {}
-        document.getElementById("loginOverlay").style.display = "none";
-        st.innerText = "";
-        updateUserUI();
-      } else {
-        st.style.color = "#ff3b30";
-        st.innerText = t("errLogin");
+      if (!Array.isArray(data)) return { success: false, error: "INVALID" };
+      if (mode === "google") {
+        var mGoogle = data.find(function(acc) {
+          var accMail = (acc.gmail || acc.email || "").trim().toLowerCase();
+          var accUser = (acc.user || "").trim().toLowerCase();
+          return accMail === email || accUser === email;
+        });
+        return mGoogle ? { success: true, user: mGoogle.user || email } : { success: false, error: "NO_GMAIL" };
       }
-    })
-    .catch(function(err) {
-      st.style.color = "#ff3b30";
-      st.innerText = t("errConnect") + " (" + err.message + ")";
+      var uLower = u.toLowerCase();
+      var mPass = data.find(function(acc) {
+        var accUser = (acc.user || "").trim();
+        var accMail = (acc.gmail || acc.email || "").trim().toLowerCase();
+        var passOk = (acc.pass !== undefined && acc.pass !== null && String(acc.pass) !== "") && String(acc.pass) === p;
+        return passOk && (accUser === u || (accMail && accMail === uLower));
+      });
+      return mPass ? { success: true, user: mPass.user || u } : { success: false, error: "INVALID_CRED" };
     });
+}
+
+function doLogin() {
+  var u = document.getElementById("inpUser").value.trim();
+  var p = document.getElementById("inpPass").value.trim();
+  var st = document.getElementById("loginStatus");
+  if (!u || !p) { st.style.color = "#fda4af"; st.innerText = t("errLogin"); return; }
+
+  st.style.color = "#7dd3fc";
+  st.innerText = t("checkingAcc");
+
+  fetchWithTimeout(API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "checkLogin", loginType: "password", user: u, pass: p })
+  }, 12000)
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res && res.success) {
+        finishLoginSuccess(res.user || u);
+        return;
+      }
+      if (res && res.error === "INVALID_CRED") {
+        st.style.color = "#fda4af";
+        st.innerText = t("errLogin");
+        return;
+      }
+      return verifyViaUserJson("password", u, p, "").then(function(fb) {
+        if (fb.success) finishLoginSuccess(fb.user);
+        else { st.style.color = "#fda4af"; st.innerText = t("errLogin"); }
+      });
+    })
+    .catch(function() {
+      verifyViaUserJson("password", u, p, "")
+        .then(function(fb) {
+          if (fb.success) finishLoginSuccess(fb.user);
+          else { st.style.color = "#fda4af"; st.innerText = t("errLogin"); }
+        })
+        .catch(function(err) {
+          st.style.color = "#fda4af";
+          st.innerText = t("errConnect") + " (" + err.message + ")";
+        });
+    });
+}
+
+var googleTokenClient = null;
+function doGoogleLogin() {
+  var st = document.getElementById("loginStatus");
+  if (typeof GOOGLE_CLIENT_ID === "undefined" || !GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.indexOf("DÁN_") > -1) {
+    st.style.color = "#fda4af";
+    st.innerText = "Chưa cấu hình GOOGLE_CLIENT_ID!";
+    return;
+  }
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    st.style.color = "#fda4af";
+    st.innerText = "Đang tải Google Sign-In, vui lòng bấm lại sau 1 giây!";
+    return;
+  }
+
+  st.style.color = "#7dd3fc";
+  st.innerText = t("checkingAcc");
+
+  if (!googleTokenClient) {
+    googleTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: "email profile",
+      callback: function(tokenRes) {
+        if (!tokenRes || !tokenRes.access_token) {
+          st.style.color = "#fda4af";
+          st.innerText = curLang === "vi" ? "Đã hủy đăng nhập Google" : "Google sign-in canceled";
+          return;
+        }
+        fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { "Authorization": "Bearer " + tokenRes.access_token }
+        })
+          .then(function(r) { return r.json(); })
+          .then(function(info) {
+            var email = (info && info.email ? info.email : "").trim().toLowerCase();
+            if (!email || info.email_verified === false) throw new Error("Email không hợp lệ");
+
+            return fetchWithTimeout(API, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "checkLogin", loginType: "google", email: email })
+            }, 12000)
+              .then(function(r) { return r.json(); })
+              .then(function(res) {
+                if (res && res.success) {
+                  finishLoginSuccess(res.user || email);
+                  return;
+                }
+                if (res && res.error === "NO_GMAIL") {
+                  st.style.color = "#fda4af";
+                  st.innerText = t("errNoGmailAccess") + " (" + email + ")";
+                  return;
+                }
+                return verifyViaUserJson("google", "", "", email).then(function(fb) {
+                  if (fb.success) finishLoginSuccess(fb.user);
+                  else {
+                    st.style.color = "#fda4af";
+                    st.innerText = t("errNoGmailAccess") + " (" + email + ")";
+                  }
+                });
+              })
+              .catch(function() {
+                return verifyViaUserJson("google", "", "", email).then(function(fb) {
+                  if (fb.success) finishLoginSuccess(fb.user);
+                  else {
+                    st.style.color = "#fda4af";
+                    st.innerText = t("errNoGmailAccess") + " (" + email + ")";
+                  }
+                });
+              });
+          })
+          .catch(function(err) {
+            st.style.color = "#fda4af";
+            st.innerText = t("errConnect") + " (" + err.message + ")";
+          });
+      }
+    });
+  }
+  googleTokenClient.requestAccessToken({ prompt: "select_account" });
 }
 
 function doLogout() {
@@ -2353,7 +2489,7 @@ if (document.getElementById("wmBox")) document.getElementById("wmBox").style.dis
 if (document.getElementById("bWmPreview")) document.getElementById("bWmPreview").style.display = "none";
 document.getElementById("cG").checked = false;
 initAddress();
-setInterval(drawWM, 1000);
+setInterval(function() { if (c.s) drawWM(); }, 5000);
 syncOfflineQueue();
 window.addEventListener("online", syncOfflineQueue);
 window.addEventListener("beforeunload", function(e) {

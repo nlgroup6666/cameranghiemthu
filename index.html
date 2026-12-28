@@ -794,7 +794,7 @@ const dict = {
     botRight: "Dưới Phải",
     imgQuality: "Chất lượng upload",
     qual1920: "Nhanh (1920px - Chuẩn nét)",
-    qualOrig: "Ảnh gốc (Giữ nguyên)",
+    qualOrig: "Ảnh gốc (Không nén)",
     dateTime: "Ngày & Giờ",
     gpsCoord: "Tọa độ GPS",
     addrBuilding: "Địa chỉ",
@@ -812,14 +812,11 @@ const dict = {
     placeholderNewFolder: "Hoặc nhập tên tạo Folder mới...",
     versionPrefix: "Phiên bản",
     updatedMsg: "✓ Đã cập nhật phiên bản",
-    confirmReloadUpdate: "Tải lại trang để cập nhật phiên bản mới nhất?"
-    versionPrefix: "Phiên bản",
-    updatedMsg: "✓ Đã cập nhật phiên bản",
     confirmReloadUpdate: "Tải lại trang để cập nhật phiên bản mới nhất?",
     orContinue: "Hoặc tiếp tục với",
     googleBtn: "Đăng nhập bằng Google",
     errNoGmailAccess: "Gmail này chưa được cấp quyền trong hệ thống!"
-     },
+  },
   en: {
     appTitle: "Note Group",
     captured: "Captured:",
@@ -856,7 +853,7 @@ const dict = {
     yellowText: "Yellow Text",
     cyanText: "Cyan Text",
     getGps: "1. Get GPS Location",
-    manualAdd: "✍ 2. Manual Input",
+    manualAdd: "2. Manual Input",
     selectNearby: "-- Select nearby address --",
     alertSelectFirst: "Please select a folder first!",
     errConnect: "Connection error",
@@ -866,10 +863,12 @@ const dict = {
     placeholderNewFolder: "Or enter name to create new Folder...",
     versionPrefix: "Version",
     updatedMsg: "✓ Updated to version",
-    confirmReloadUpdate: "Reload app to fetch the latest version?"
+    confirmReloadUpdate: "Reload app to fetch the latest version?",
+    orContinue: "Or continue with",
+    googleBtn: "Continue with Google",
+    errNoGmailAccess: "This Gmail is not authorized!"
   }
 };
-
 var curLang = (new URLSearchParams(location.search).get("lang") === "en") ? "en" : "vi";
 function t(k) { return (dict[curLang] && dict[curLang][k]) || dict.vi[k] || k; }
 

@@ -104,52 +104,55 @@
   box-shadow:0 0 24px rgba(56,189,248,.75), 0 0 50px rgba(56,189,248,.35);
 }
 
-/* HIỆU ỨNG QUẢ CẦU PHÌNH TO RỒI NỔ BÙM LÂU HƠN (1.6 GIÂY) */
-.login-overlay.boom-success .holo-emitter{
-  z-index:999;
-  animation:orbChargeAndBoom 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.login-overlay.boom-success .login-box,
-.login-overlay.boom-success .holo-orb,
-.login-overlay.boom-success .holo-beam{
-  animation:boxFadeOutBoom 1.1s ease forwards;
-}
-.login-overlay.boom-success{
-  animation:overlayFlashOut 1.6s ease forwards;
+/* Đảm bảo vệt sáng chỉ chạy gọn bên trong viền bo góc của khung đăng nhập */
+.login-box{
+  overflow:hidden;
 }
 
-@keyframes orbChargeAndBoom {
-  0% {
-    transform: translateY(0) scale(1);
-    box-shadow: 0 0 24px #38bdf8, 0 0 50px #38bdf8;
-  }
-  35% {
-    transform: translateY(-145px) scale(2.6); /* Bay lên giữa khung */
-    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #7dd3fc 50%, #38bdf8 100%);
-    box-shadow: 0 0 55px #fff, 0 0 110px #38bdf8, 0 0 160px #a855f7;
-  }
-  58% {
-    transform: translateY(-145px) scale(4.2); /* Phình to căng cực đại trước khi nổ */
-    background: radial-gradient(circle at 35% 30%, #ffffff 15%, #e0f2fe 55%, #38bdf8 100%);
-    box-shadow: 0 0 90px #fff, 0 0 180px #7dd3fc, 0 0 260px #ec4899;
-  }
-  82% {
-    transform: translateY(-145px) scale(28); /* Nổ bùm lóe sáng phủ toàn màn hình */
-    background: radial-gradient(circle, #ffffff 20%, #bae6fd 60%, rgba(56,189,248,0) 85%);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-145px) scale(38);
-    opacity: 0;
-  }
+/* Vệt sáng quét từ trái qua phải khi đăng nhập thành công */
+.login-box::after{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:-100%;
+  width:75%;
+  pointer-events:none;
+  z-index:10;
+  background:linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(125,211,252,0.18) 30%,
+    rgba(255,255,255,0.75) 50%,
+    rgba(94,234,212,0.22) 70%,
+    transparent 100%
+  );
+  transform:skewX(-22deg);
+  opacity:0;
 }
-@keyframes boxFadeOutBoom {
-  0% { opacity: 1; transform: scale(1); }
-  55% { opacity: 0.7; transform: scale(0.96); }
-  100% { opacity: 0; transform: scale(1.08); }
+
+.login-overlay.sweep-success .login-box::after{
+  opacity:1;
+  animation:lightSweepLR 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
 }
-@keyframes overlayFlashOut {
-  0%, 75% { opacity: 1; }
+
+.login-overlay.sweep-success .login-box{
+  border-color:#7dd3fc;
+  box-shadow:0 0 36px rgba(56,189,248,.55), inset 0 0 20px rgba(125,211,252,.25);
+  transition:border-color .3s, box-shadow .3s;
+}
+
+.login-overlay.sweep-success{
+  animation:overlayFadeSmooth 1.05s ease forwards;
+}
+
+@keyframes lightSweepLR {
+  0% { left: -90%; }
+  100% { left: 140%; }
+}
+
+@keyframes overlayFadeSmooth {
+  0%, 70% { opacity: 1; }
   100% { opacity: 0; }
 }
 
@@ -2400,12 +2403,12 @@ function finishLoginSuccess(userLabel) {
   } catch (e) {}
   var overlay = document.querySelector(".login-overlay");
 if (overlay) {
-  overlay.classList.add("boom-success");
+  overlay.classList.add("sweep-success");
   setTimeout(function() {
     overlay.style.display = "none";
-    overlay.classList.remove("boom-success");
-  }, 1800);
-}
+    overlay.classList.remove("sweep-success");
+  }, 1050);
+  }
   document.getElementById("loginStatus").innerText = "";
   updateUserUI();
 }

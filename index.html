@@ -73,39 +73,94 @@
   z-index:0;
 }
 
+/* Quả cầu xanh chạy vòng quanh khung đăng nhập theo chiều kim đồng hồ */
 .holo-emitter{
+  position:absolute;
+  top:50%;
+  left:50%;
   width:34px;
   height:34px;
-  margin-top:-4px;
+  margin:-17px 0 0 -17px;
   border-radius:50%;
-  position:relative;
-  z-index:3;
-  /* Tạo bề mặt có vệt sáng & lõi lệch tâm để nhìn thấy rõ chuyển động xoay */
-  background:
-    radial-gradient(circle at 28% 25%, #ffffff 0%, rgba(255,255,255,0.85) 14%, transparent 32%),
-    conic-gradient(from 0deg, #38bdf8 0%, #0284c7 35%, #bae6fd 50%, #1e293b 85%, #38bdf8 100%);
-  border:2px dashed rgba(186,230,253,.85); /* Viền đứt đoạn giúp thấy rõ vòng quay */
-  box-shadow:0 0 24px rgba(56,189,248,.8), 0 0 50px rgba(56,189,248,.4);
-  animation:emitterSpinCW 3s linear infinite; /* Xoay liên tục theo chiều kim đồng hồ */
+  z-index:4;
+  pointer-events:none;
+  background:radial-gradient(circle at 35% 30%, #e0f2fe 0%, #38bdf8 45%, #1e293b 88%);
+  border:1.5px solid rgba(186,230,253,.8);
+  box-shadow:0 0 24px rgba(56,189,248,.85), 0 0 48px rgba(56,189,248,.45);
+  /* Bắt đầu từ góc dưới (90deg) và quay trọn 1 vòng quanh khung */
+  animation:emitterOrbitCW 12s linear infinite;
 }
 
-/* Thêm nhân sáng bên trong xoay theo */
-.holo-emitter::after{
+@keyframes emitterOrbitCW{
+  0%  {transform:rotate(90deg)  translateX(165px) rotate(-90deg)}
+  100%{transform:rotate(450deg) translateX(165px) rotate(-450deg)}
+}
+
+/* Giữ quả cầu cam lăn gọn bên trong viền khung đăng nhập */
+.login-box{
+  overflow:hidden;
+}
+
+/* Quả cầu màu cam nhỏ ở bên trái, khi đăng nhập sẽ lăn sang phải và to dần */
+.login-box::after{
   content:"";
   position:absolute;
-  top:4px;
-  left:4px;
-  width:8px;
-  height:8px;
+  top:50%;
+  left:-40px;
+  width:24px;
+  height:24px;
+  margin-top:-12px;
   border-radius:50%;
-  background:#ffffff;
-  box-shadow:0 0 8px #ffffff;
+  pointer-events:none;
+  z-index:15;
+  opacity:0;
+  background:radial-gradient(circle at 32% 30%, #fff7ed 0%, #fb923c 35%, #f97316 70%, #c2410c 100%);
+  border:1.5px solid rgba(254,215,170,.9);
+  box-shadow:
+    inset -4px -5px 10px rgba(124,45,18,.5),
+    0 0 22px rgba(249,115,22,.85),
+    0 0 45px rgba(251,146,60,.55);
 }
 
-@keyframes emitterSpinCW{
-  0%  { transform: rotate(0deg); }
-  100%{ transform: rotate(360deg); }
+/* Kích hoạt hiệu ứng quả cầu cam lăn từ trái sang phải và phình to dần */
+.login-overlay.sweep-success .login-box::after{
+  opacity:1;
+  animation:orangeOrbRollGrow 1.25s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
 }
+
+.login-overlay.sweep-success .login-box{
+  border-color:#fb923c;
+  box-shadow:0 0 36px rgba(249,115,22,.5), inset 0 0 20px rgba(251,146,60,.22);
+  transition:border-color .35s, box-shadow .35s;
+}
+
+.login-overlay.sweep-success{
+  animation:overlayFadeSmooth 1.4s ease forwards;
+}
+
+@keyframes orangeOrbRollGrow {
+  0% {
+    left: 6%;
+    transform: scale(0.45) rotate(0deg);
+    opacity: 0.7;
+  }
+  50% {
+    left: 50%;
+    transform: scale(1.6) rotate(360deg);
+    opacity: 1;
+  }
+  100% {
+    left: 92%;
+    transform: scale(3.4) rotate(720deg);
+    opacity: 1;
+  }
+}
+
+@keyframes overlayFadeSmooth {
+  0%, 78% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
 
 
 /* Giữ vệt sáng nằm gọn bên trong khung kính đăng nhập */
@@ -2485,13 +2540,13 @@ function finishLoginSuccess(userLabel) {
     localStorage.setItem("nt_logged_in", "1");
     localStorage.setItem("nt_logged_user", userLabel);
   } catch (e) {}
-  var overlay = document.querySelector(".login-overlay");
+ var overlay = document.querySelector(".login-overlay");
 if (overlay) {
   overlay.classList.add("sweep-success");
   setTimeout(function() {
     overlay.style.display = "none";
     overlay.classList.remove("sweep-success");
-  }, 1250);
+  }, 1400);
 }
 
   document.getElementById("loginStatus").innerText = "";

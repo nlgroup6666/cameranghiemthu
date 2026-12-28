@@ -356,6 +356,8 @@
 }
 .login-box input::-ms-reveal,.login-box input::-ms-clear{display:none}
 .holo-submit{
+  position:relative;
+  overflow:hidden;
   margin-top:2px;
   padding:9px;
   font-size:13.5px;
@@ -368,6 +370,53 @@
   box-shadow:0 8px 22px rgba(56,189,248,.35), inset 0 1px 1px rgba(255,255,255,.4);
 }
 .holo-submit:active{opacity:.85;transform:scale(.99)}
+
+.holo-submit::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:-30px;
+  width:18px;
+  height:18px;
+  margin-top:-9px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:5;
+  opacity:0;
+  background:radial-gradient(circle at 32% 30%, #fff7ed 0%, #fb923c 35%, #f97316 70%, #c2410c 100%);
+  border:1px solid rgba(254,215,170,.95);
+  box-shadow:
+    inset -3px -4px 8px rgba(124,45,18,.5),
+    0 0 16px rgba(249,115,22,.9),
+    0 0 32px rgba(251,146,60,.65);
+}
+
+.login-overlay.sweep-success .holo-submit::after{
+  opacity:1;
+  animation:btnOrangeOrbRoll 1.2s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+
+.login-overlay.sweep-success .holo-submit{
+  border-color:#fb923c;
+  box-shadow:0 0 24px rgba(249,115,22,.6);
+  transition:border-color .3s, box-shadow .3s;
+}
+
+.login-overlay.sweep-success{
+  animation:overlayFadeSmooth 1.35s ease forwards;
+}
+
+@keyframes btnOrangeOrbRoll {
+  0%   { left: 4%;  transform: scale(0.45) rotate(0deg);   opacity: 0.75; }
+  50%  { left: 50%; transform: scale(1.25) rotate(360deg); opacity: 1; }
+  100% { left: 92%; transform: scale(2.3)  rotate(720deg); opacity: 1; }
+}
+
+@keyframes overlayFadeSmooth {
+  0%, 78% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
 .holo-lang-btn{
   background:rgba(255,255,255,.1);
   border:1px solid rgba(255,255,255,.28);

@@ -453,13 +453,11 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
       </div>
 
       <div>
-        <label class="login-field-lbl" for="inpUser">Username</label>
         <input type="text" id="inpUser" placeholder="Tên đăng nhập" autocomplete="username">
       </div>
 
       <div>
-        <label class="login-field-lbl" for="inpPass">Password</label>
-        <div style="position:relative;display:flex;align-items:center">
+          <div style="position:relative;display:flex;align-items:center">
           <input type="password" id="inpPass" placeholder="Mật khẩu" autocomplete="current-password" style="padding-right:42px" onkeydown="if(event.key==='Enter')doLogin()">
           <button type="button" id="btnTogglePass" onclick="togglePass()" style="position:absolute;right:6px;background:transparent;padding:6px;color:rgba(224,242,254,.8);display:flex;align-items:center;justify-content:center">👁</button>
         </div>

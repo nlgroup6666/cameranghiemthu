@@ -14,9 +14,9 @@
   inset:0;
   z-index:200;
   display:flex;
-  align-items:center;
+  align-items:flex-end; /* Hạ khung đăng nhập xuống nửa dưới màn hình */
   justify-content:center;
-  padding:20px;
+  padding:20px 20px max(28px, calc(env(safe-area-inset-bottom) + 20px));
   overflow-y:auto;
   background:
     radial-gradient(circle at 18% 22%, rgba(56,189,248,.22) 0%, transparent 45%),
@@ -27,7 +27,7 @@
 .holo-wrap{
   position:relative;
   width:100%;
-  max-width:345px;
+  max-width:305px; /* Thu hẹp chiều rộng từ 345px xuống 305px cho cân đối */
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -42,25 +42,25 @@
   backdrop-filter:blur(4px);
   -webkit-backdrop-filter:blur(4px);
 }
-.holo-orb.o1{width:54px;height:54px;left:-26px;top:74px;z-index:2}
-.holo-orb.o2{width:76px;height:76px;right:-30px;top:40px;z-index:0;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.45) 0%, rgba(236,72,153,.38) 55%, rgba(56,189,248,.2) 100%)}
-.holo-orb.o3{width:44px;height:44px;right:-16px;bottom:76px;z-index:2}
+.holo-orb.o1{width:46px;height:46px;left:-22px;top:64px;z-index:2}
+.holo-orb.o2{width:64px;height:64px;right:-24px;top:34px;z-index:0;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.45) 0%, rgba(236,72,153,.38) 55%, rgba(56,189,248,.2) 100%)}
+.holo-orb.o3{width:38px;height:38px;right:-14px;bottom:64px;z-index:2}
 .holo-beam{
   position:absolute;
-  bottom:-52px;
+  bottom:-42px;
   left:50%;
   transform:translateX(-50%);
-  width:280px;
-  height:110px;
+  width:240px;
+  height:95px;
   pointer-events:none;
   background:conic-gradient(from 165deg at 50% 100%, transparent 0deg, rgba(125,211,252,.28) 15deg, rgba(255,255,255,.2) 30deg, transparent 48deg);
   filter:blur(10px);
   z-index:0;
 }
 .holo-emitter{
-  width:42px;
-  height:42px;
-  margin-top:-6px;
+  width:36px;
+  height:36px;
+  margin-top:-5px;
   border-radius:50%;
   position:relative;
   z-index:3;
@@ -72,11 +72,11 @@
   position:relative;
   z-index:1;
   width:100%;
-  border-radius:22px;
-  padding:24px 20px 20px;
+  border-radius:20px;
+  padding:18px 16px 16px; /* Giảm độ dày viền trong từ 24px xuống 18px */
   display:flex;
   flex-direction:column;
-  gap:12px;
+  gap:9px; /* Thu hẹp khoảng cách các dòng từ 12px xuống 9px */
   background:
     linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 28px 28px,
     linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 28px 28px,
@@ -103,10 +103,10 @@
   pointer-events:none;
 }
 .login-field-lbl{
-  font-size:12px;
+  font-size:11.5px;
   font-weight:600;
   color:rgba(224,242,254,.88);
-  margin-bottom:4px;
+  margin-bottom:3px;
   display:block;
 }
 .login-box input{
@@ -114,9 +114,9 @@
   background:rgba(255,255,255,.08);
   border:1px solid rgba(255,255,255,.26);
   color:#fff;
-  padding:11px 13px;
-  border-radius:10px;
-  font-size:14px;
+  padding:9px 11px; /* Thu gọn chiều cao ô nhập liệu */
+  border-radius:9px;
+  font-size:13.5px;
   outline:none;
   box-shadow:inset 0 1px 4px rgba(0,0,0,.22);
   transition:border-color .18s, box-shadow .18s, background .18s;
@@ -129,12 +129,12 @@
 }
 .login-box input::-ms-reveal,.login-box input::-ms-clear{display:none}
 .holo-submit{
-  margin-top:4px;
-  padding:12px;
-  font-size:15px;
+  margin-top:2px;
+  padding:10px; /* Thu gọn chiều cao nút Đăng nhập */
+  font-size:14px;
   font-weight:800;
   letter-spacing:.2px;
-  border-radius:11px;
+  border-radius:10px;
   color:#fff;
   border:1px solid rgba(186,230,253,.45);
   background:linear-gradient(90deg, #3b2d9f 0%, #1d4ed8 46%, #5eead4 100%);
@@ -148,33 +148,10 @@
   backdrop-filter:blur(8px);
   -webkit-backdrop-filter:blur(8px);
 }
-.holo-divider{display:flex;align-items:center;gap:10px;font-size:11px;color:rgba(224,242,254,.72);margin:2px 0}
+.holo-divider{display:flex;align-items:center;gap:10px;font-size:11px;color:rgba(224,242,254,.72);margin:1px 0}
 .holo-divider::before,.holo-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.22)}
-.holo-google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 14px;border-radius:11px;font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 16px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.holo-google-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 16px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .holo-google-btn:active{opacity:.82;transform:scale(.99)}
-@media (max-width: 600px) {
-  .login-overlay {
-    align-items: flex-end; /* Đẩy toàn bộ khung xuống nửa dưới màn hình */
-    padding: 14px 14px max(24px, calc(env(safe-area-inset-bottom) + 16px));
-  }
-  .holo-wrap {
-    max-width: 310px; /* Thu hẹp chiều ngang tổng thể */
-    transform: scale(0.88); /* Thu nhỏ đồng bộ cả hộp kính lẫn các quả cầu trang trí */
-    transform-origin: bottom center;
-  }
-  .login-box {
-    padding: 16px 16px 14px; /* Giảm khoảng đệm bên trong cho gọn */
-    gap: 8px; /* Thu hẹp khoảng cách giữa các ô nhập và nút bấm */
-  }
-  .login-box input {
-    padding: 9px 11px;
-    font-size: 13px;
-  }
-  .holo-submit, .holo-google-btn {
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-}
 
 
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}

@@ -622,6 +622,25 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 .folder-drawer input[type="text"]::placeholder {
   color: rgba(255, 255, 255, 0.85) !important;
 }
+/* BỎ KHUNG BAO BẢNG CÀI ĐẶT & CMS */
+.panel,
+#userAccountBar,
+.panel .tabs {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Giữ bóng đổ nhẹ cho chữ và làm nổi tab đang chọn trên nền xanh */
+.panel {
+  text-shadow: 0 1px 3px rgba(0, 35, 70, 0.55);
+}
+.panel .tab {
+  background: rgba(4, 48, 88, 0.45) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
 
 </style>
 </head>

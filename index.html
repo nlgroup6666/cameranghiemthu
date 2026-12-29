@@ -643,64 +643,128 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
     height: 22px !important;
   }
 }
-/* 👉 DÁN TOÀN BỘ ĐOẠN CSS MÀU BE ẤM (#F5F5DC) VÀO NGAY ĐÂY 👈 */
 /* =========================================================
-   GIAO DIỆN CHỦ ĐẠO BE ẤM (#F5F5DC) SANG TRỌNG & DỊU MẮT
+   GIAO DIỆN CHUYÊN NGHIỆP TÔNG BE ẤM (#F5F5DC) ĐỒNG BỘ 100%
    ========================================================= */
+
+/* 1. Nền chính Be ấm (#F5F5DC) & Bỏ khung bao thanh công cụ */
 .cam-stage {
   background: radial-gradient(circle at 50% 30%, #fafae8 0%, #f5f5dc 65%, #e6e2c3 100%) !important;
 }
 
+.pill-bar,
+.folder-drawer,
+.bottom-hud {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 2. Bảng Cài đặt & CMS (#pan): Phủ kính kem ấm đồng bộ thay vì màu xanh tối cũ */
+.panel {
+  background: rgba(248, 246, 228, 0.94) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-top: 1.5px solid rgba(133, 77, 14, 0.25) !important;
+  box-shadow: 0 -10px 30px rgba(60, 45, 25, 0.14) !important;
+  border-radius: 22px 22px 0 0 !important;
+  padding: 14px 16px 20px !important;
+}
+
+/* 3. Thanh thông tin tài khoản (#userAccountBar) sáng sạch, nổi rõ tên user */
+#userAccountBar {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(133, 77, 14, 0.22) !important;
+  border-radius: 12px !important;
+  padding: 8px 12px !important;
+  box-shadow: 0 2px 8px rgba(60, 45, 25, 0.06) !important;
+}
+#userAccountBar span {
+  color: #15803d !important;
+  font-weight: 800 !important;
+}
+
+/* 4. Toàn bộ chữ mặc định chuyển sang Nâu cà phê đậm (#2C221E) */
 .cam-stage,
 .pill-bar,
 .folder-drawer,
 .bottom-hud,
 .panel,
+.panel label,
+.panel span,
 #lblSettingsTitle,
 #lblAppVer {
   color: #2c221e !important;
   text-shadow: none !important;
 }
 
+/* 5. Thẻ Card nổi (ô chọn, ô nhập, tab, đĩa icon) tông trắng kem viền nâu mảnh */
 .folder-drawer select,
 .folder-drawer input[type="text"],
 .panel select,
 .panel input[type="text"],
 .panel textarea,
 .panel .tab,
+.panel .tabs,
 .bottom-hud .tool-btn,
-.bottom-hud .shutter,
 .holo-lang-btn,
 #lblAppVer,
 #bStp,
 #msg {
-  background: rgba(255, 255, 255, 0.62) !important;
-  border: 1px solid rgba(120, 95, 75, 0.28) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(120, 95, 75, 0.25) !important;
   color: #2c221e !important;
-  box-shadow: 0 4px 12px rgba(90, 75, 50, 0.08) !important;
+  box-shadow: 0 3px 10px rgba(80, 65, 45, 0.07) !important;
 }
 
-.folder-drawer input[type="text"]::placeholder,
-.panel input[type="text"]::placeholder {
-  color: #786a5e !important;
+/* Thanh bao quanh 6 tab gọn gàng */
+.panel .tabs {
+  background: rgba(232, 227, 200, 0.65) !important;
+  padding: 4px !important;
+  border-radius: 12px !important;
+  gap: 5px !important;
+}
+.panel .tab {
+  border-radius: 9px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
 }
 
-.panel .tab.active {
-  background: #78350f !important;
-  border-color: #78350f !important;
+/* 6. Tab đang chọn & Nút chế độ đang chọn (1. Vị trí GPS) */
+.panel .tab.active,
+#btnModeGps.active,
+#btnModeManual.active {
+  background: #854d0e !important;
+  border-color: #854d0e !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(120, 53, 15, 0.28) !important;
+  box-shadow: 0 3px 10px rgba(133, 77, 14, 0.28) !important;
 }
 
+/* Nút chế độ chưa chọn (2. Add thủ công) đồng bộ nền sáng */
+#btnModeGps:not(.active),
+#btnModeManual:not(.active) {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(120, 95, 75, 0.25) !important;
+  color: #2c221e !important;
+}
+
+/* 7. Nút chụp ảnh chính ở giữa nổi bật sắc nét trên nền Be */
+.bottom-hud .shutter {
+  background: #ffffff !important;
+  border: 2.5px solid #854d0e !important;
+  box-shadow: 0 4px 14px rgba(133, 77, 14, 0.22) !important;
+}
+
+/* 8. Đồng bộ màu tất cả nút chức năng (loại bỏ hoàn toàn màu xanh dương cũ) */
 .folder-pill,
 #lblDriveReport {
   color: #9a3412 !important;
   font-weight: 800 !important;
 }
-#userAccountBar span {
-  color: #15803d !important;
-}
 
+/* Nút + Tạo, + Thêm, Xong, 4:3 */
 .panel .blue,
 .folder-drawer .blue,
 .pill-bar .blue {
@@ -709,25 +773,18 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
   color: #ffffff !important;
 }
 
-#btnLogout {
-  background: #b91c1c !important;
+/* Nút Thu gọn ▲ đồng bộ tông nâu trung tính */
+.folder-drawer button:not(.blue) {
+  background: #57534e !important;
   color: #ffffff !important;
+  border: none !important;
 }
 
-#btnOpenSheet {
-  background: #1e293b !important;
-  color: #ffffff !important;
-}
-
-#btnReportDrive {
-  background: #15803d !important;
-  color: #ffffff !important;
-}
-
-#btnToggleSelect {
-  background: #d97706 !important;
-  color: #ffffff !important;
-}
+/* Nút Đăng xuất, Mở sheet, 1. Báo Cáo, 2. Chọn / Bỏ Chọn */
+#btnLogout { background: #b91c1c !important; color: #ffffff !important; }
+#btnOpenSheet { background: #292524 !important; color: #ffffff !important; }
+#btnReportDrive { background: #15803d !important; color: #ffffff !important; }
+#btnToggleSelect { background: #d97706 !important; color: #ffffff !important; }
 
 </style>
 </head>

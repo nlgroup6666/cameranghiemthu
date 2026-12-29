@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Camera NT">
-<title>Note Group</title>
+<title>Media Group</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 .login-overlay{
@@ -14,24 +14,20 @@
   inset:0;
   z-index:200;
   display:flex;
-  align-items:center; /* Căn giữa cân đối trên - dưới */
-  justify-content:center; /* Căn giữa cân đối trái - phải */
-  padding:24px;
-  overflow-y:auto;
-  background:
-    radial-gradient(circle at 18% 22%, rgba(56,189,248,.22) 0%, transparent 45%),
-    radial-gradient(circle at 86% 36%, rgba(217,70,239,.28) 0%, transparent 46%),
-    radial-gradient(circle at 50% 92%, rgba(56,189,248,.25) 0%, transparent 48%),
-    linear-gradient(155deg, #070b18 0%, #101736 48%, #180e2e 100%);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  overflow:hidden;
+  background:radial-gradient(circle at center, #0c1424 0%, #050811 100%);
 }
 .holo-wrap{
   position:relative;
-  width:100%;
-  max-width:290px;
+  width:340px;
+  height:340px;
   display:flex;
-  flex-direction:column;
   align-items:center;
-  overflow:visible !important; /* Đảm bảo 5 quả cầu xoay bên ngoài viền không bị cắt mất */
+  justify-content:center;
+  overflow:visible !important;
 }
 
 .holo-orb{
@@ -40,135 +36,71 @@
   pointer-events:none;
   top:50%;
   left:50%;
-  background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.75) 0%, rgba(125,211,252,.35) 38%, rgba(168,85,247,.2) 72%, transparent 100%);
-  border:1px solid rgba(255,255,255,.35);
-  box-shadow:inset -5px -7px 14px rgba(0,0,0,.35), 0 0 22px rgba(56,189,248,.42);
+  background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.8) 0%, rgba(125,211,252,.4) 38%, rgba(168,85,247,.25) 72%, transparent 100%);
+  border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset -4px -6px 12px rgba(0,0,0,.35), 0 0 20px rgba(56,189,248,.55);
   backdrop-filter:blur(4px);
   -webkit-backdrop-filter:blur(4px);
 }
 
-/* 5 quả cầu chia đều 5 góc (cách nhau 72 độ) xoay liên tục theo chiều kim đồng hồ */
-.holo-orb.o1{width:36px;height:36px;margin:-18px 0 0 -18px;z-index:4;animation:orbitCW 12s linear infinite;animation-delay:0s}
-.holo-orb.o2{width:44px;height:44px;margin:-22px 0 0 -22px;z-index:0;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.65) 0%, rgba(236,72,153,.48) 55%, rgba(56,189,248,.25) 100%);animation:orbitCW 12s linear infinite;animation-delay:-2.4s}
-.holo-orb.o3{width:32px;height:32px;margin:-16px 0 0 -16px;z-index:4;animation:orbitCW 12s linear infinite;animation-delay:-4.8s}
-.holo-orb.o4{width:28px;height:28px;margin:-14px 0 0 -14px;z-index:4;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.7) 0%, rgba(94,234,212,.5) 55%, rgba(56,189,248,.22) 100%);animation:orbitCW 12s linear infinite;animation-delay:-7.2s}
-.holo-orb.o5{width:34px;height:34px;margin:-17px 0 0 -17px;z-index:0;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.65) 0%, rgba(251,146,60,.48) 55%, rgba(168,85,247,.25) 100%);animation:orbitCW 12s linear infinite;animation-delay:-9.6s}
+/* 5 quả cầu chia đều 5 góc xoay quanh viền tròn (bán kính 188px) */
+.holo-orb.o1{width:30px;height:30px;margin:-15px 0 0 -15px;z-index:4;animation:orbitCW 12s linear infinite;animation-delay:0s}
+.holo-orb.o2{width:36px;height:36px;margin:-18px 0 0 -18px;z-index:0;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.7) 0%, rgba(236,72,153,.55) 55%, rgba(56,189,248,.25) 100%);animation:orbitCW 12s linear infinite;animation-delay:-2.4s}
+.holo-orb.o3{width:26px;height:26px;margin:-13px 0 0 -13px;z-index:4;animation:orbitCW 12s linear infinite;animation-delay:-4.8s}
+.holo-orb.o4{width:24px;height:24px;margin:-12px 0 0 -12px;z-index:4;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.75) 0%, rgba(94,234,212,.55) 55%, rgba(56,189,248,.22) 100%);animation:orbitCW 12s linear infinite;animation-delay:-7.2s}
+.holo-orb.o5{width:28px;height:28px;margin:-14px 0 0 -14px;z-index:0;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.7) 0%, rgba(251,146,60,.55) 55%, rgba(168,85,247,.25) 100%);animation:orbitCW 12s linear infinite;animation-delay:-9.6s}
 
-/* Quỹ đạo xoay tròn đều theo chiều kim đồng hồ (0deg -> 360deg) */
 @keyframes orbitCW{
-  0%  {transform:rotate(0deg)   translateX(165px) rotate(0deg)}
-  100%{transform:rotate(360deg) translateX(165px) rotate(-360deg)}
+  0%  {transform:rotate(0deg)   translateX(188px) rotate(0deg)}
+  100%{transform:rotate(360deg) translateX(188px) rotate(-360deg)}
 }
 
-.holo-beam{
-  position:absolute;
-  bottom:-36px;
-  left:50%;
-  transform:translateX(-50%);
-  width:220px;
-  height:85px;
-  pointer-events:none;
-  background:conic-gradient(from 165deg at 50% 100%, transparent 0deg, rgba(125,211,252,.28) 15deg, rgba(255,255,255,.2) 30deg, transparent 48deg);
-  filter:blur(10px);
-  z-index:0;
-}
-
-/* Quả cầu xanh chạy vòng quanh khung đăng nhập theo chiều kim đồng hồ */
+/* Quả cầu xanh chạy vòng quanh khung tròn theo chiều kim đồng hồ */
 .holo-emitter{
   position:absolute;
   top:50%;
   left:50%;
-  width:34px;
-  height:34px;
-  margin:-17px 0 0 -17px;
+  width:28px;
+  height:28px;
+  margin:-14px 0 0 -14px;
   border-radius:50%;
   z-index:4;
   pointer-events:none;
   background:radial-gradient(circle at 35% 30%, #e0f2fe 0%, #38bdf8 45%, #1e293b 88%);
-  border:1.5px solid rgba(186,230,253,.8);
-  box-shadow:0 0 24px rgba(56,189,248,.85), 0 0 48px rgba(56,189,248,.45);
-  /* Bắt đầu từ góc dưới (90deg) và quay trọn 1 vòng quanh khung */
+  border:1.5px solid rgba(186,230,253,.85);
+  box-shadow:0 0 22px rgba(56,189,248,.9), 0 0 44px rgba(56,189,248,.5);
   animation:emitterOrbitCW 12s linear infinite;
 }
 
 @keyframes emitterOrbitCW{
-  0%  {transform:rotate(90deg)  translateX(165px) rotate(-90deg)}
-  100%{transform:rotate(450deg) translateX(165px) rotate(-450deg)}
+  0%  {transform:rotate(90deg)  translateX(188px) rotate(-90deg)}
+  100%{transform:rotate(450deg) translateX(188px) rotate(-450deg)}
 }
 
-/* Giữ quả cầu cam lăn gọn bên trong viền khung đăng nhập */
+/* KHUNG TRÒN ĐĂNG NHẬP NEON GIỐNG MẪU */
 .login-box{
-  overflow:hidden;
-}
-
-/* Quả cầu màu cam nhỏ ở bên trái, khi đăng nhập sẽ lăn sang phải và to dần */
-.login-box::after{
-  content:"";
-  position:absolute;
-  top:50%;
-  left:-40px;
-  width:24px;
-  height:24px;
-  margin-top:-12px;
+  position:relative;
+  z-index:2;
+  width:340px;
+  height:340px;
   border-radius:50%;
-  pointer-events:none;
-  z-index:15;
-  opacity:0;
-  background:radial-gradient(circle at 32% 30%, #fff7ed 0%, #fb923c 35%, #f97316 70%, #c2410c 100%);
-  border:1.5px solid rgba(254,215,170,.9);
-  box-shadow:
-    inset -4px -5px 10px rgba(124,45,18,.5),
-    0 0 22px rgba(249,115,22,.85),
-    0 0 45px rgba(251,146,60,.55);
-}
-
-/* Kích hoạt hiệu ứng quả cầu cam lăn từ trái sang phải và phình to dần */
-.login-overlay.sweep-success .login-box::after{
-  opacity:1;
-  animation:orangeOrbRollGrow 1.25s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
-}
-
-.login-overlay.sweep-success .login-box{
-  border-color:#fb923c;
-  box-shadow:0 0 36px rgba(249,115,22,.5), inset 0 0 20px rgba(251,146,60,.22);
-  transition:border-color .35s, box-shadow .35s;
-}
-
-.login-overlay.sweep-success{
-  animation:overlayFadeSmooth 1.4s ease forwards;
-}
-
-@keyframes orangeOrbRollGrow {
-  0% {
-    left: 6%;
-    transform: scale(0.45) rotate(0deg);
-    opacity: 0.7;
-  }
-  50% {
-    left: 50%;
-    transform: scale(1.6) rotate(360deg);
-    opacity: 1;
-  }
-  100% {
-    left: 92%;
-    transform: scale(3.4) rotate(720deg);
-    opacity: 1;
-  }
-}
-
-@keyframes overlayFadeSmooth {
-  0%, 78% { opacity: 1; }
-  100%    { opacity: 0; }
-}
-
-
-
-/* Giữ vệt sáng nằm gọn bên trong khung kính đăng nhập */
-.login-box{
+  padding:22px 42px 18px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
   overflow:hidden;
+  background:radial-gradient(circle at 32% 28%, #152238 0%, #0a101d 76%);
+  border:2px solid rgba(0, 242, 254, 0.55);
+  box-shadow:
+    0 -6px 26px rgba(0, 242, 254, 0.6),
+    -6px 4px 26px rgba(168, 85, 247, 0.4),
+    0 14px 40px rgba(0, 0, 0, 0.85),
+    inset 0 2px 14px rgba(0, 242, 254, 0.42);
 }
 
-/* Vệt sáng MÀU CAM từ mờ lên đậm chạy từ trái qua phải */
+/* Giữ hiệu ứng vệt sáng cam khi đăng nhập thành công */
 .login-box::after{
   content:"";
   position:absolute;
@@ -178,7 +110,6 @@
   width:110%;
   pointer-events:none;
   z-index:10;
-  /* Chuyển sắc màu cam: mờ nhạt ở đuôi bên trái -> cam tươi đậm rực ở mũi bên phải */
   background:linear-gradient(
     90deg,
     rgba(255, 69, 0, 0) 0%,
@@ -198,7 +129,7 @@
 
 .login-overlay.sweep-success .login-box{
   border-color:#fb923c;
-  box-shadow:0 0 38px rgba(249,115,22,.55), inset 0 0 24px rgba(251,146,60,.28);
+  box-shadow:0 0 38px rgba(249,115,22,.65), inset 0 0 24px rgba(251,146,60,.3);
   transition:border-color .35s, box-shadow .35s;
 }
 
@@ -217,218 +148,82 @@
   100%    { opacity: 0; }
 }
 
-
-.holo-beam{
-  position:absolute;
-  bottom:-36px;
-  left:50%;
-  transform:translateX(-50%);
-  width:220px;
-  height:85px;
-  pointer-events:none;
-  background:conic-gradient(from 165deg at 50% 100%, transparent 0deg, rgba(125,211,252,.28) 15deg, rgba(255,255,255,.2) 30deg, transparent 48deg);
-  filter:blur(10px);
-  z-index:0;
-  transition:opacity .3s;
-}
-.holo-emitter{
-  width:32px;
-  height:32px;
-  margin-top:-4px;
-  border-radius:50%;
-  position:relative;
-  z-index:3;
-  background:radial-gradient(circle at 35% 30%, #e0f2fe 0%, #38bdf8 42%, #1e293b 85%);
-  border:1.5px solid rgba(186,230,253,.7);
-  box-shadow:0 0 24px rgba(56,189,248,.75), 0 0 50px rgba(56,189,248,.35);
-}
-
-/* Đảm bảo vệt sáng chỉ chạy gọn bên trong viền bo góc của khung đăng nhập */
-.login-box{
-  overflow:hidden;
-}
-
-/* Vệt sáng quét từ trái qua phải khi đăng nhập thành công */
-.login-box::after{
-  content:"";
-  position:absolute;
-  top:0;
-  bottom:0;
-  left:-100%;
-  width:75%;
-  pointer-events:none;
-  z-index:10;
-  background:linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(125,211,252,0.18) 30%,
-    rgba(255,255,255,0.75) 50%,
-    rgba(94,234,212,0.22) 70%,
-    transparent 100%
-  );
-  transform:skewX(-22deg);
-  opacity:0;
-}
-
-.login-overlay.sweep-success .login-box::after{
-  opacity:1;
-  animation:lightSweepLR 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
-}
-
-.login-overlay.sweep-success .login-box{
-  border-color:#7dd3fc;
-  box-shadow:0 0 36px rgba(56,189,248,.55), inset 0 0 20px rgba(125,211,252,.25);
-  transition:border-color .3s, box-shadow .3s;
-}
-
-.login-overlay.sweep-success{
-  animation:overlayFadeSmooth 1.05s ease forwards;
-}
-
-@keyframes lightSweepLR {
-  0% { left: -90%; }
-  100% { left: 140%; }
-}
-
-@keyframes overlayFadeSmooth {
-  0%, 70% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-.login-box{
-  position:relative;
-  z-index:1;
+.login-field-wrap{
   width:100%;
-  border-radius:18px;
-  padding:16px 15px 14px; /* Viền trong đều và gọn 4 cạnh */
-  display:flex;
-  flex-direction:column;
-  gap:8px; /* Khoảng cách giữa các phần tử thu gọn đồng đều */
-  background:
-    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(155deg, rgba(255,255,255,.14) 0%, rgba(56,189,248,.07) 48%, rgba(168,85,247,.1) 100%);
-  backdrop-filter:blur(22px);
-  -webkit-backdrop-filter:blur(22px);
-  border:1.5px solid rgba(186,230,253,.42);
-  box-shadow:
-    0 20px 50px rgba(0,0,0,.65),
-    0 0 32px rgba(56,189,248,.22),
-    inset 0 1px 1px rgba(255,255,255,.55),
-    inset 0 -1px 1px rgba(125,211,252,.3);
 }
-.login-box::before{
-  content:"";
-  position:absolute;
-  top:-1px;
-  left:18%;
-  right:18%;
-  height:2px;
-  border-radius:99px;
-  background:linear-gradient(90deg, transparent, #e0f2fe, #7dd3fc, transparent);
-  box-shadow:0 0 14px #7dd3fc;
-  pointer-events:none;
-}
-.login-field-lbl{
-  font-size:11px;
-  font-weight:600;
-  color:rgba(224,242,254,.88);
-  margin-bottom:3px;
-  display:block;
-}
+
 .login-box input{
   width:100%;
-  background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.26);
+  background:rgba(8, 14, 26, 0.85);
+  border:1.5px solid rgba(0, 242, 254, 0.35);
   color:#fff;
-  padding:8px 11px; /* Ô nhập liệu thon gọn */
-  border-radius:9px;
+  padding:8px 15px;
+  border-radius:99px;
   font-size:13px;
   outline:none;
-  box-shadow:inset 0 1px 4px rgba(0,0,0,.22);
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.4);
   transition:border-color .18s, box-shadow .18s, background .18s;
 }
-.login-box input::placeholder{color:rgba(226,232,240,.58)}
+.login-box input::placeholder{color:rgba(148, 163, 184, 0.78)}
 .login-box input:focus{
-  background:rgba(255,255,255,.12);
-  border-color:#7dd3fc;
-  box-shadow:0 0 0 3px rgba(56,189,248,.22), 0 0 14px rgba(125,211,252,.3);
+  background:rgba(12, 22, 38, 0.95);
+  border-color:#00f2fe;
+  box-shadow:0 0 12px rgba(0, 242, 254, 0.45);
 }
 .login-box input::-ms-reveal,.login-box input::-ms-clear{display:none}
+
 .holo-submit{
   position:relative;
   overflow:hidden;
+  width:100%;
   margin-top:2px;
-  padding:9px;
+  padding:8.5px;
   font-size:13.5px;
   font-weight:800;
-  letter-spacing:.2px;
-  border-radius:9px;
+  letter-spacing:.3px;
+  border-radius:99px;
   color:#fff;
-  border:1px solid rgba(186,230,253,.45);
-  background:linear-gradient(90deg, #3b2d9f 0%, #1d4ed8 46%, #5eead4 100%);
-  box-shadow:0 8px 22px rgba(56,189,248,.35), inset 0 1px 1px rgba(255,255,255,.4);
+  border:1.5px solid #00f2fe;
+  background:linear-gradient(90deg, rgba(67,56,202,0.85) 0%, rgba(2,132,199,0.85) 50%, rgba(0,242,254,0.85) 100%);
+  box-shadow:0 0 16px rgba(0, 242, 254, 0.4), inset 0 1px 1px rgba(255,255,255,.45);
 }
 .holo-submit:active{opacity:.85;transform:scale(.99)}
 
-.holo-submit::after{
-  content:"";
-  position:absolute;
-  top:50%;
-  left:-30px;
-  width:18px;
-  height:18px;
-  margin-top:-9px;
-  border-radius:50%;
-  pointer-events:none;
-  z-index:5;
-  opacity:0;
-  background:radial-gradient(circle at 32% 30%, #fff7ed 0%, #fb923c 35%, #f97316 70%, #c2410c 100%);
-  border:1px solid rgba(254,215,170,.95);
-  box-shadow:
-    inset -3px -4px 8px rgba(124,45,18,.5),
-    0 0 16px rgba(249,115,22,.9),
-    0 0 32px rgba(251,146,60,.65);
-}
-
-.login-overlay.sweep-success .holo-submit::after{
-  opacity:1;
-  animation:btnOrangeOrbRoll 1.2s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
-}
-
-.login-overlay.sweep-success .holo-submit{
-  border-color:#fb923c;
-  box-shadow:0 0 24px rgba(249,115,22,.6);
-  transition:border-color .3s, box-shadow .3s;
-}
-
-.login-overlay.sweep-success{
-  animation:overlayFadeSmooth 1.35s ease forwards;
-}
-
-@keyframes btnOrangeOrbRoll {
-  0%   { left: 4%;  transform: scale(0.45) rotate(0deg);   opacity: 0.75; }
-  50%  { left: 50%; transform: scale(1.25) rotate(360deg); opacity: 1; }
-  100% { left: 92%; transform: scale(2.3)  rotate(720deg); opacity: 1; }
-}
-
-@keyframes overlayFadeSmooth {
-  0%, 78% { opacity: 1; }
-  100%    { opacity: 0; }
-}
-
 .holo-lang-btn{
-  background:rgba(255,255,255,.1);
-  border:1px solid rgba(255,255,255,.28);
-  color:#e0f2fe;
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
+  background:rgba(0, 242, 254, 0.08);
+  border:1px solid rgba(0, 242, 254, 0.4);
+  color:#7ef9ff;
+  border-radius:99px;
+  padding:3px 10px;
+  font-size:10.5px;
 }
-.holo-divider{display:flex;align-items:center;gap:10px;font-size:10.5px;color:rgba(224,242,254,.72);margin:1px 0}
-.holo-divider::before,.holo-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.22)}
-.holo-google-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:8.5px 12px;border-radius:9px;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 16px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.holo-google-btn:active{opacity:.82;transform:scale(.99)}
+.holo-divider{
+  width:86%;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:10px;
+  color:rgba(186,230,253,.7);
+  margin:0;
+}
+.holo-divider::before,.holo-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18)}
 
+.holo-google-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  width:88%;
+  padding:7.5px 12px;
+  border-radius:99px;
+  font-size:12px;
+  font-weight:700;
+  color:#fff;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:0 4px 14px rgba(0,0,0,.3);
+}
+.holo-google-btn:active{opacity:.82;transform:scale(.99)}
 
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#12161f;color:#fff;height:100dvh;width:100vw;overflow:hidden;position:relative;user-select:none}
@@ -722,32 +517,19 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
     <div class="holo-orb o3"></div>
     <div class="holo-orb o4"></div>
     <div class="holo-orb o5"></div>
-    <div class="holo-beam"></div>
 
-    <div class="login-box">
-      <div style="display:flex;justify-content:flex-end">
-        <button type="button" class="mini-btn holo-lang-btn" onclick="toggleLang()">🌐 VI / EN</button>
-      </div>
-      <div style="text-align:center;margin-top:-6px;margin-bottom:4px">
-        <strong id="lblLoginTitle" style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.4px;text-shadow:0 0 18px rgba(125,211,252,.6)">Media Group</strong>
-      </div>
-
-      <div>
-        <input type="text" id="inpUser" placeholder="Tên đăng nhập" autocomplete="username">
-      </div>
-
-      <div>
-          <div style="position:relative;display:flex;align-items:center">
-          <input type="password" id="inpPass" placeholder="Mật khẩu" autocomplete="current-password" style="padding-right:42px" onkeydown="if(event.key==='Enter')doLogin()">
-          <button type="button" id="btnTogglePass" onclick="togglePass()" style="position:absolute;right:6px;background:transparent;padding:6px;color:rgba(224,242,254,.8);display:flex;align-items:center;justify-content:center">👁</button>
+       <div class="login-field-wrap">
+        <div style="position:relative;display:flex;align-items:center">
+          <input type="password" id="inpPass" placeholder="Mật khẩu" autocomplete="current-password" style="padding-right:38px" onkeydown="if(event.key==='Enter')doLogin()">
+          <button type="button" id="btnTogglePass" onclick="togglePass()" style="position:absolute;right:6px;background:transparent;padding:4px 6px;color:rgba(224,242,254,.8);display:flex;align-items:center;justify-content:center">👁</button>
         </div>
       </div>
 
-      <button type="button" id="btnLoginSubmit" class="holo-submit" onclick="doLogin()">Đăng nhập ➔</button>
+      <button type="button" id="btnLoginSubmit" class="holo-submit" onclick="doLogin()">Đăng nhập</button>
 
       <div id="lblOrContinue" class="holo-divider">Hoặc tiếp tục với</div>
       <button type="button" id="btnGoogleLogin" class="holo-google-btn" onclick="doGoogleLogin()">
-        <svg width="18" height="18" viewBox="0 0 48 48" style="flex-shrink:0">
+        <svg width="16" height="16" viewBox="0 0 48 48" style="flex-shrink:0">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
           <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
           <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
@@ -756,13 +538,14 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
         <span id="lblGoogleBtn">Đăng nhập bằng Google</span>
       </button>
 
-      <div id="loginStatus" style="font-size:12px;color:#fda4af;text-align:center;min-height:16px"></div>
-      <div id="lblLoginVer" style="font-size:11px;color:rgba(186,230,253,.85);text-align:center"></div>
+      <div id="loginStatus" style="font-size:11px;color:#fda4af;text-align:center;min-height:14px;line-height:1.2"></div>
+      <div id="lblLoginVer" style="font-size:10px;color:rgba(186,230,253,.75);text-align:center;margin-top:-4px"></div>
     </div>
 
     <div class="holo-emitter"></div>
   </div>
 </div>
+
 <div id="msg"></div>
 <canvas id="cv" style="display:none"></canvas>
 <input type="file" id="ncam" accept="image/*" capture="environment" style="display:none" onchange="onFiles(this)">
@@ -953,6 +736,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 <div id="pan" class="panel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px">
     <span id="lblSettingsTitle" style="font-weight:700;font-size:15px;flex:1">Cài đặt & CMS</span>
+    <button type="button" class="mini-btn holo-lang-btn" onclick="toggleLang()" style="padding:4px 9px;font-size:11px">🌐 VI / EN</button>
     <span id="lblAppVer" onclick="forceUpdateApp()" title="Bấm để tải lại phiên bản mới nhất" style="font-size:11px;color:#7dd3fc;background:rgba(10,22,38,.9);padding:4px 8px;border-radius:8px;border:1px solid rgba(125,211,252,.25);cursor:pointer"></span>
     <button type="button" id="btnSettingsDone" class="blue mini-btn" onclick="tPan()">Xong</button>
   </div>
@@ -1042,11 +826,11 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 
 <script>
 // Tăng số phiên bản này mỗi khi cập nhật lại code
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.6.0";
 const GOOGLE_CLIENT_ID = "782937846887-pcighadckka88cukg08n2fmahphh2kuq.apps.googleusercontent.com";
 const dict = {
   vi: {
-    appTitle: "Note Group",
+    appTitle: "Media Group",
     captured: "Đã chụp:",
     photos: "ảnh",
     doneReview: "Xem lại",
@@ -1097,7 +881,7 @@ const dict = {
     errNoGmailAccess: "Gmail này chưa được cấp quyền trong hệ thống!"
   },
   en: {
-    appTitle: "Note Group",
+    appTitle: "Media Group",
     captured: "Captured:",
     photos: "photos",
     doneReview: "Review",

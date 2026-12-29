@@ -585,6 +585,14 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
   color: #fff !important;
 }
+/* SỬA LỖI CHUYỂN TAB TRONG CÀI ĐẶT & CMS */
+.panel .pane { display: none !important; }
+.panel .pane.active { display: flex !important; }
+.panel .tab.active {
+  background: #0284c7 !important;
+  border-color: #7dd3fc !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55) !important;
+}
 
 /* Nút Stamp và thông báo đồng bộ kính mờ xanh */
 #bStp,
@@ -891,7 +899,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
     <button type="button" id="tabPos" class="tab" onclick="tab(0,this)">Vị trí</button>
     <button type="button" id="tabContent" class="tab" onclick="tab(1,this)">Nội dung</button>
     <button type="button" id="tabSize" class="tab" onclick="tab(2,this)">Cỡ chữ</button>
-    <button type="button" id="tabAddr" class="tab " onclick="tab(3,this)">Địa chỉ</button>
+    <button type="button" id="tabAddr" class="tab active" onclick="tab(3,this)">Địa chỉ</button>
     <button type="button" id="tabOpacity" class="tab" onclick="tab(4,this)">Độ mờ</button>
     <button type="button" id="tabPerm" class="tab" onclick="tab(5,this)">CMS</button>
   </div>
@@ -924,7 +932,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
       <option id="optCyan" value="#00ffcc">Chữ Xanh Ngọc</option>
     </select>
   </div>
-  <div class="pane " id="p3">
+  <div class="pane active" id="p3">
     <div style="display:flex;gap:6px">
       <button type="button" id="btnAutoGPS" class="blue" style="flex:1;font-size:12px" onclick="switchAutoGPS()">1. Vị trí GPS</button>
       <button type="button" id="btnManualAdd" style="flex:1;font-size:12px" onclick="switchManualAdd()">2. Add thủ công</button>
@@ -2229,10 +2237,13 @@ function submitCmsTasks(runReport) {
 function oImg() { if (c.img) window.open(c.img, "_blank"); }
 function tPan() { var pan = document.getElementById("pan"), isOpen = pan.classList.toggle("open"); if (!isOpen && c.id) toggleDrawer(false); }
 function tab(i, el) {
-  document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove(""); });
-  document.querySelectorAll(".pane").forEach(function(p) { p.classList.remove(""); });
-  el.classList.add(""); document.getElementById("p" + i).classList.add("");
+  document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); });
+  document.querySelectorAll(".pane").forEach(function(p) { p.classList.remove("active"); });
+  if (el) el.classList.add("active");
+  var pane = document.getElementById("p" + i);
+  if (pane) pane.classList.add("active");
 }
+
 function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
 function formatVNAddress(raw) {
   var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, ""), parts = clean.split(", ");

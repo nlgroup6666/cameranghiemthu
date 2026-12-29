@@ -550,6 +550,48 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
     height: 30px !important;
   }
 }
+/* LÀM NỔI BẬT CÁC THANH CÔNG CỤ TRÊN NỀN XANH DA TRỜI */
+.pill-bar,
+.folder-drawer,
+.bottom-hud,
+.review-bar,
+.panel {
+  background: rgba(8, 13, 24, 0.92) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1.5px solid rgba(125, 211, 252, 0.65) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(2, 132, 199, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Riêng bảng Cài đặt & CMS phía dưới nổi viền trên rõ nét */
+.panel {
+  border-bottom: none !important;
+  border-top: 2px solid rgba(56, 189, 248, 0.8) !important;
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Phân tầng rõ các ô chọn, ô nhập và tab bên trong */
+.folder-drawer select,
+.folder-drawer input[type="text"],
+.panel select,
+.panel input[type="text"],
+.panel textarea,
+.panel .tabs,
+#userAccountBar {
+  background: rgba(18, 28, 46, 0.95) !important;
+  border: 1px solid rgba(125, 211, 252, 0.42) !important;
+}
+
+/* Nút Stamp và thông báo nổi bật hơn */
+#bStp,
+#msg {
+  background: rgba(8, 13, 24, 0.95) !important;
+  border: 1px solid rgba(125, 211, 252, 0.55) !important;
+}
+
 </style>
 </head>
 <body>

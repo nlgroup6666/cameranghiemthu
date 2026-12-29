@@ -840,7 +840,7 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 #btnReportDrive { background: #16a34a !important; color: #ffffff !important; }
 #btnToggleSelect { background: #d97706 !important; color: #ffffff !important; }
 /* =========================================================
-   NÂNG CẤP THẨM MỸ, MÀU CHỮ & CHIA ĐỀU 6 VIÊN BI CÁCH NHAU 60°
+   BO THON THEO ĐƯỜNG CONG HÌNH TRÒN & HÀI HÒA MÀU CHỮ
    ========================================================= */
 
 html, body {
@@ -852,14 +852,14 @@ html, body {
   padding: 12px !important;
 }
 
-/* 1. Khung tròn chuẩn 344px gọn gàng giữa màn hình iPhone */
+/* 1. Khung tròn chuẩn 348px */
 .holo-wrap,
 .login-box {
-  width: 344px !important;
-  height: 344px !important;
+  width: 348px !important;
+  height: 348px !important;
 }
 
-/* 2. CHIA ĐỀU 6 VIÊN BI ĐÚNG 60 ĐỘ (MỖI VIÊN CÁCH NHAU 2 GIÂY, BÁN KÍNH 186PX) */
+/* 2. Chia đều 6 viên bi cách nhau đúng 60° */
 .holo-orb.o1 { animation: orbit6 12s linear infinite !important; animation-delay: 0s !important; }
 .holo-orb.o2 { animation: orbit6 12s linear infinite !important; animation-delay: -2s !important; }
 .holo-orb.o3 { animation: orbit6 12s linear infinite !important; animation-delay: -4s !important; }
@@ -874,14 +874,15 @@ html, body {
 }
 
 @keyframes orbit6 {
-  0%   { transform: rotate(0deg)   translateX(186px) rotate(0deg); }
-  100% { transform: rotate(360deg) translateX(186px) rotate(-360deg); }
+  0%   { transform: rotate(0deg)   translateX(188px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(188px) rotate(-360deg); }
 }
 
-/* 3. Cân giữa tâm tuyệt đối & tạo chiều sâu ánh sáng sang trọng */
+/* 3. Cân giữa tâm & tạo chiều sâu ánh sáng */
 .login-box {
-  padding: 20px 38px 18px !important;
+  padding: 22px 24px 18px !important;
   gap: 11px !important;
+  align-items: center !important;
   justify-content: center !important;
   background: radial-gradient(circle at 50% 20%, #132844 0%, #081120 68%, #040914 100%) !important;
   border: 2px solid rgba(56, 189, 248, 0.85) !important;
@@ -893,84 +894,99 @@ html, body {
     inset 0 2px 18px rgba(56, 189, 248, 0.38) !important;
 }
 
-/* 4. Màu chữ sắc nét, sang trọng & có điểm nhấn */
+/* 4. Phân cấp màu chữ hài hòa, dịu mắt */
 .neon-brand-title {
-  font-size: 24px !important;
+  font-size: 23px !important;
   font-weight: 900 !important;
-  letter-spacing: 1.8px !important;
-  background: linear-gradient(180deg, #ffffff 15%, #67e8f9 65%, #22d3ee 100%) !important;
+  letter-spacing: 1.6px !important;
+  background: linear-gradient(180deg, #ffffff 20%, #7dd3fc 70%, #38bdf8 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.65)) !important;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55)) !important;
   margin: 0 !important;
 }
 
 .neon-sub-title {
-  font-size: 11.5px !important;
+  font-size: 11px !important;
   font-weight: 500 !important;
-  color: #bae6fd !important;
+  color: #94a3b8 !important;
   letter-spacing: 0.3px !important;
-  margin-top: -7px !important;
-  margin-bottom: 3px !important;
+  margin-top: -6px !important;
+  margin-bottom: 2px !important;
+}
+
+/* 5. THU HẸP DẦN THEO ĐƯỜNG CONG TRÒN GIỐNG NÉT VẼ TRẮNG */
+/* Ô 1 (Tên đăng nhập): Rộng 254px */
+.login-box .neon-field:nth-of-type(1) {
+  width: 254px !important;
+  margin: 2px auto 0 !important;
+}
+
+/* Ô 2 (Mật khẩu): Hẹp hơn một chút còn 240px */
+.login-box .neon-field:nth-of-type(2) {
+  width: 240px !important;
+  margin: 2px auto 0 !important;
 }
 
 .neon-field-lbl {
   background: #091426 !important;
-  color: #67e8f9 !important;
-  font-size: 10px !important;
+  color: #38bdf8 !important;
+  font-size: 9.5px !important;
   font-weight: 700 !important;
-  top: -7.5px !important;
+  top: -7px !important;
   left: 18px !important;
 }
 
 .login-box input[type="text"],
 .login-box input[type="password"] {
-  height: 39px !important;
-  line-height: 39px !important;
+  height: 38px !important;
+  line-height: 38px !important;
   border-radius: 99px !important;
-  background: rgba(4, 10, 20, 0.88) !important;
+  background: rgba(4, 10, 20, 0.9) !important;
   border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
-  color: #ffffff !important;
+  color: #f1f5f9 !important;
   padding: 0 16px !important;
-  font-size: 13px !important;
+  font-size: 12.5px !important;
 }
 
 .login-box input::placeholder {
-  color: rgba(148, 163, 184, 0.68) !important;
+  color: #64748b !important;
 }
 
-/* 5. Nút ĐĂNG NHẬP nổi khối gradient xanh ngọc bắt mắt */
+/* Nút ĐĂNG NHẬP: Thu gọn còn 208px để lọt hẳn vào phần đáy cong */
 .holo-submit {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  padding: 0 16px !important;
-  margin-top: 3px !important;
-  font-size: 13px !important;
+  width: 208px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  margin: 3px auto 0 !important;
+  font-size: 12.5px !important;
   font-weight: 800 !important;
-  letter-spacing: 1.5px !important;
+  letter-spacing: 1.4px !important;
   color: #ffffff !important;
   border: 1.5px solid #67e8f9 !important;
-  background: linear-gradient(90deg, #0284c7 0%, #06b6d4 50%, #0284c7 100%) !important;
+  background: linear-gradient(90deg, #0369a1 0%, #0891b2 50%, #0369a1 100%) !important;
   box-shadow:
-    0 0 18px rgba(34, 211, 238, 0.55),
-    inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+    0 0 16px rgba(34, 211, 238, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
 }
 
-/* Nút Google hài hòa theo đường cong đáy */
+/* Nút Google: Thu gọn còn 186px ôm sát đường cong đáy */
 .holo-google-btn {
-  width: 82% !important;
-  height: 35px !important;
-  min-height: 35px !important;
-  padding: 0 12px !important;
-  font-size: 11.5px !important;
+  width: 186px !important;
+  height: 33px !important;
+  min-height: 33px !important;
+  padding: 0 10px !important;
+  margin: 0 auto !important;
+  font-size: 10.5px !important;
   font-weight: 600 !important;
-  color: #e2e8f0 !important;
+  color: #cbd5e1 !important;
   white-space: nowrap !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(125, 211, 252, 0.32) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(125, 211, 252, 0.3) !important;
 }
 
 #loginStatus {
@@ -979,10 +995,10 @@ html, body {
 }
 
 #lblLoginVer {
-  font-size: 10.5px !important;
+  font-size: 10px !important;
   font-weight: 500 !important;
-  color: rgba(186, 230, 253, 0.65) !important;
-  margin-top: 1px !important;
+  color: #64748b !important;
+  margin-top: 0 !important;
 }
 
 </style>

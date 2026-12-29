@@ -1131,6 +1131,55 @@ html, body {
   margin-top: -5px !important;
   margin-bottom: 4px !important;
 }
+/* =========================================================
+   LÀM NỘI DUNG & VIỀN TRONG 2 Ô ĐĂNG NHẬP SẮC NÉT NỔI BẬT
+   ========================================================= */
+
+/* 1. Tăng độ rõ nét cho chữ gợi ý (Placeholder) & chữ gõ vào */
+.login-box input[type="text"]::placeholder,
+.login-box input[type="password"]::placeholder {
+  color: #e2e8f0 !important;
+  opacity: 0.85 !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.3px !important;
+}
+
+.login-box input[type="text"],
+.login-box input[type="password"] {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  letter-spacing: 0.4px !important;
+  background: rgba(6, 14, 28, 0.95) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.65) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.75),
+    0 0 10px rgba(56, 189, 248, 0.15) !important;
+}
+
+/* 2. Khi chạm vào ô nhập: Viền bật sáng vàng hổ phách cực nét */
+.login-box input[type="text"]:focus,
+.login-box input[type="password"]:focus {
+  border-color: #fbbf24 !important;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.75),
+    0 0 14px rgba(251, 191, 36, 0.45) !important;
+}
+
+/* 3. Làm rõ nhãn Tên đăng nhập & Mật khẩu trên viền */
+.neon-field-lbl {
+  color: #fde047 !important;
+  font-weight: 800 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* 4. Làm sáng rõ icon con mắt mật khẩu */
+#btnTogglePass {
+  color: #fde047 !important;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.5)) !important;
+}
 
 </style>
 </head>

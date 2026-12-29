@@ -609,6 +609,20 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
 .pill-bar .folder-pill {
   filter: drop-shadow(0 3px 6px rgba(0, 35, 70, 0.45));
 }
+/* BỎ KHUNG BAO BẢNG CHỌN THƯ MỤC & LÀM RÕ CHỮ Ô NHẬP LIỆU */
+.folder-drawer {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Làm sáng chữ placeholder trong ô nhập tên Folder mới */
+.folder-drawer input[type="text"]::placeholder {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
 </style>
 </head>
 <body>

@@ -593,6 +593,56 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
   border-color: #7dd3fc !important;
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.55) !important;
 }
+/* TẠO LỚP PHỦ KÍNH MỜ SANG TRỌNG CHO CÁC NÚT BIỂU TƯỢNG */
+.bottom-hud .tool-btn {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  background: rgba(4, 48, 88, 0.36) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  box-shadow:
+    0 6px 16px rgba(2, 50, 90, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  transition: transform 0.15s ease, background 0.15s ease !important;
+}
+
+/* Thu gọn nhẹ kích thước icon bên trong để nằm cân đối giữa vòng kính mờ */
+.bottom-hud .tool-btn svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* Hiệu ứng khi chạm vào từng nút */
+.bottom-hud .tool-btn:active {
+  transform: scale(0.92) !important;
+  background: rgba(4, 48, 88, 0.58) !important;
+}
+
+/* Đồng bộ viền kính mờ và căn giữa chuẩn cho nút Chụp ảnh chính ở giữa */
+.bottom-hud .shutter {
+  background: rgba(4, 48, 88, 0.36) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 6px 18px rgba(2, 50, 90, 0.4) !important;
+}
+.bottom-hud .shutter-in {
+  line-height: 1 !important;
+}
+
+/* Tự động điều chỉnh kích thước vòng kính mờ khi xoay ngang màn hình */
+@media (orientation: landscape) {
+  .bottom-hud .tool-btn {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .bottom-hud .tool-btn svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+}
 
 /* Nút Stamp và thông báo đồng bộ kính mờ xanh */
 #bStp,

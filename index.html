@@ -1016,59 +1016,29 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
         <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
       </svg>
     </button>
-
     <!-- 3. Nút Chụp Ảnh Chính (Ở giữa) -->
     <button type="button" class="shutter" onclick="snap()" aria-label="Chụp ảnh">
-      <div class="shutter-in">📷</div>
+      <div class="shutter-in">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#854d0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </div>
     </button>
 
-    <!-- 4. Nút Chụp Liên Tục (Tia sét không viền, đỏ cam rực nổi bật) -->
+
+   <!-- 4. Nút Chụp Liên Tục (Tia sét nét mảnh hiện đại) -->
     <button type="button" class="tool-btn" onclick="openBurstCam()" aria-label="Chụp liên tục">
-      <svg width="36" height="36" viewBox="8 4 44 52" style="display:block; filter: drop-shadow(0 0 8px rgba(255, 69, 0, 0.75));">
-        <defs>
-          <linearGradient id="boltFill" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#FF9E00"/>
-            <stop offset="45%" stop-color="#FF3D00"/>
-            <stop offset="100%" stop-color="#FF0033"/>
-          </linearGradient>
-        </defs>
-        <polygon points="39,5 14,33 28,34 21,55 46,27 32,26" fill="url(#boltFill)"/>
-        <polyline points="35,12 20,31 27.5,31.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.95"/>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="rgba(234, 88, 12, 0.14)" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
       </svg>
     </button>
 
-    <!-- 5. Nút Cài Đặt & CMS (Bánh răng 8 răng lõi xanh dương chuẩn mẫu) -->
+      <!-- 5. Nút Cài Đặt & CMS (Bánh răng nét mảnh đồng bộ) -->
     <button type="button" class="tool-btn" onclick="tPan()" aria-label="Cài đặt">
-      <svg width="34" height="34" viewBox="0 0 100 100" style="display:block">
-        <defs>
-          <linearGradient id="gearGray" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#A6B0BD"/>
-            <stop offset="100%" stop-color="#76808F"/>
-          </linearGradient>
-          <linearGradient id="coreBlue" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0A74DA"/>
-            <stop offset="100%" stop-color="#054C96"/>
-          </linearGradient>
-          <linearGradient id="whiteRing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#CBD5E1"/>
-            <stop offset="100%" stop-color="#FFFFFF"/>
-          </linearGradient>
-        </defs>
-        <!-- Thân bánh răng 8 răng bo vát mềm -->
-        <g fill="url(#gearGray)">
-          <path d="M43 8 H57 L59 19 H41 Z" rx="3"/>
-          <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(45 50 50)"/>
-          <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(90 50 50)"/>
-          <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(135 50 50)"/>
-          <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(180 50 50)"/>
-          <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(225 50 50)"/>
-          <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(270 50 50)"/>
-          <path d="M43 8 H57 L59 19 H41 Z" transform="rotate(315 50 50)"/>
-          <circle cx="50" cy="50" r="34"/>
-        </g>
-        <!-- Vòng viền trắng sáng & lõi tròn xanh dương -->
-        <circle cx="50" cy="50" r="22" fill="url(#whiteRing)"/>
-        <circle cx="50" cy="50" r="14.5" fill="url(#coreBlue)"/>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
     </button>
   </div>
@@ -1095,13 +1065,14 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
     <button type="button" id="tabPerm" class="tab" onclick="tab(5,this)">CMS</button>
   </div>
   <div class="pane" id="p0">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <button type="button" id="btnTopLeft" onclick="sPos('pos-tl')">Trên Trái</button>
       <button type="button" id="btnTopRight" onclick="sPos('pos-tr')">Trên Phải</button>
-      <button type="button" id="btnBotLeft" onclick="sPos('pos-bl')">Dưới Trái</button>
+      <button type="button" id="btnBotLeft" class="active" onclick="sPos('pos-bl')">Dưới Trái</button>
       <button type="button" id="btnBotRight" onclick="sPos('pos-br')">Dưới Phải</button>
     </div>
   </div>
+
   <div class="pane" id="p1">
     <div class="row">
       <span id="lblImgQuality">Chất lượng upload</span>
@@ -1367,7 +1338,19 @@ function applyLang() {
   setTxt("lblOrContinue", t("orContinue"));
   setTxt("lblGoogleBtn", t("googleBtn"));
   renderVersionLabels();
+
+  const isEn = (curLang === 'en');
+  const trPh = function(id, vi, en) { var el = document.getElementById(id); if (el) el.placeholder = isEn ? en : vi; };
+
+  setTxt('btnLogout',        isEn ? 'Logout' : 'Đăng xuất');
+  setTxt('btnAddFolderLink', isEn ? '+ Add' : '+ Thêm');
+  setTxt('lblDriveReport',   isEn ? 'Drive Report' : 'Báo Cáo Drive');
+  setTxt('btnOpenSheet',     isEn ? 'Open Sheet' : 'Mở sheet');
+  setTxt('btnReportDrive',   isEn ? '1. Report' : '1. Báo Cáo');
+  setTxt('btnToggleSelect',  isEn ? '2. Select / Deselect' : '2. Chọn / Bỏ Chọn');
+  trPh  ('inpAddFolderUrl',  'Dán link folder Google Drive...', 'Paste Google Drive folder link...');
 }
+
 
 var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKDf1iiGdvM3WiOdLktVZEtAlvjL34Q997x3raT8E/exec";
 var c = { id: "", nm: "", url: "", curParent: "", lv3List: new Array(), img: "", r: false, s: false, p: "pos-br", g: "GPS: Đang định vị..." };
@@ -2434,8 +2417,14 @@ function tab(i, el) {
   var pane = document.getElementById("p" + i);
   if (pane) pane.classList.add("active");
 }
+function sPos(p) {
+  c.p = p;
+  document.getElementById("wmBox").className = "wm " + p;
+  document.querySelectorAll('#p0 button').forEach(b => b.classList.remove('active'));
+  const posMap = {'pos-tl':'btnTopLeft','pos-tr':'btnTopRight','pos-bl':'btnBotLeft','pos-br':'btnBotRight'};
+  if (document.getElementById(posMap[p])) document.getElementById(posMap[p]).classList.add('active');
+}
 
-function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
 function formatVNAddress(raw) {
   var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, ""), parts = clean.split(", ");
   if (parts.length >= 4) { var building = parts.shift(), city = parts.pop(), district = parts.pop(); return building + "\n" + parts.join(", ") + "\n" + district + "\n" + city; }

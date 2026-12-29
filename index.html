@@ -643,6 +643,87 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
     height: 22px !important;
   }
 }
+/* =========================================================
+   GIAO DIỆN CHỦ ĐẠO CAM TƯƠI #FF6600 ĐỒNG BỘ TOÀN DIỆN
+   ========================================================= */
+
+/* 1. Nền chính cam tươi bóng */
+.cam-stage {
+  background: radial-gradient(circle at 50% 35%, #ff8533 0%, #ff6600 65%, #c2410c 100%) !important;
+}
+
+/* 2. Lớp kính mờ nâu đỏ sẫm sang trọng cho ô nhập, tab & đĩa icon */
+.folder-drawer select,
+.folder-drawer input[type="text"],
+.panel select,
+.panel input[type="text"],
+.panel textarea,
+.panel .tab,
+.bottom-hud .tool-btn,
+.bottom-hud .shutter,
+#bStp,
+#msg {
+  background: rgba(48, 14, 0, 0.46) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+}
+
+/* 3. Tab đang chọn */
+.panel .tab.active {
+  background: #7c2d12 !important;
+  border-color: #fef08a !important;
+  box-shadow: 0 0 12px rgba(254, 240, 138, 0.5) !important;
+}
+
+/* 4. Chữ nhấn mạnh (Chọn Folder, Báo Cáo Drive) & Tên tài khoản */
+.folder-pill,
+#lblDriveReport {
+  color: #fef08a !important;
+  text-shadow: 0 1px 4px rgba(55, 12, 0, 0.65) !important;
+}
+#userAccountBar span {
+  color: #6ee7b7 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* 5. Đồng bộ màu các nút chức năng trên nền cam */
+/* Nút xanh dương cũ (+ Tạo, + Thêm, Xong, 4:3) -> Cam cháy đậm viền sáng */
+.panel .blue,
+.folder-drawer .blue,
+.pill-bar .blue {
+  background: #7c2d12 !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+}
+
+/* Nút Đăng xuất -> Đỏ đô đậm viền trắng mảnh */
+#btnLogout {
+  background: #991b1b !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+}
+
+/* Nút Mở sheet -> Xanh than đậm sang trọng */
+#btnOpenSheet {
+  background: #1e293b !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+}
+
+/* Nút 1. Báo Cáo -> Xanh ngọc lục bảo đậm */
+#btnReportDrive {
+  background: #047857 !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+}
+
+/* Nút 2. Chọn / Bỏ Chọn -> Trắng tinh chữ nâu cam đậm để không trùng nền cam */
+#btnToggleSelect {
+  background: #ffffff !important;
+  color: #9a3412 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(60, 15, 0, 0.35) !important;
+}
 
 /* Nút Stamp và thông báo đồng bộ kính mờ xanh */
 #bStp,

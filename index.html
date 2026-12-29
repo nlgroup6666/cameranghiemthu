@@ -1016,6 +1016,53 @@ html, body {
   position: relative;
   z-index: 2;
 }
+/* =========================================================
+   CÂN CHỈNH 4 THANH ÔM SÁT VÀO LÒNG 2 ĐƯỜNG CUNG TRÒN
+   ========================================================= */
+
+/* Khung bao chung căn giữa tuyệt đối */
+.login-box .neon-field {
+  margin: 2px auto 0 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+}
+
+/* 1. Ô Tên đăng nhập: Rộng 252px (sát 2 cung trên) */
+#fieldUser {
+  width: 252px !important;
+  max-width: 252px !important;
+}
+
+/* 2. Ô Mật khẩu: Thu hẹp còn 236px (ôm sát độ cong giữa 2 cung) */
+#fieldPass {
+  width: 236px !important;
+  max-width: 236px !important;
+}
+
+/* Ép ô input bên trong không bao giờ bị bung quá khung cha */
+#fieldUser input,
+#fieldPass input,
+#fieldPass > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* 3. Nút ĐĂNG NHẬP: Rộng 206px (sát cung dưới) */
+.holo-submit {
+  width: 206px !important;
+  max-width: 206px !important;
+  margin: 3px auto 0 !important;
+}
+
+/* 4. Nút Đăng nhập bằng Google: Rộng 184px (ôm sát đáy cung) */
+.holo-google-btn {
+  width: 184px !important;
+  max-width: 184px !important;
+  font-size: 10.5px !important;
+  padding: 0 10px !important;
+  margin: 0 auto !important;
+}
 
 </style>
 </head>
@@ -1050,15 +1097,15 @@ html, body {
       <strong id="lblLoginTitle" class="neon-brand-title">MEDIA GROUP</strong>
       <div class="neon-sub-title">Đăng nhập tài khoản hệ thống</div>
 
-      <div class="neon-field">
+            <div class="neon-field" id="fieldUser">
         <span class="neon-field-lbl">Tên đăng nhập</span>
         <input type="text" id="inpUser" placeholder="Nhập tài khoản..." autocomplete="username">
       </div>
 
-           <div class="neon-field">
+      <div class="neon-field" id="fieldPass">
         <span class="neon-field-lbl">Mật khẩu</span>
-        <div style="position:relative;display:flex;align-items:center">
-          <input type="password" id="inpPass" placeholder="••••••••" autocomplete="current-password" style="padding-right:38px" onkeydown="if(event.key==='Enter')doLogin()">
+        <div style="position:relative;display:flex;align-items:center;width:100%">
+          <input type="password" id="inpPass" placeholder="••••••••" autocomplete="current-password" style="padding-right:36px" onkeydown="if(event.key==='Enter')doLogin()">
           <button type="button" id="btnTogglePass" onclick="togglePass()" style="position:absolute;right:10px;background:transparent;border:none;padding:4px 6px;color:#38bdf8;display:flex;align-items:center;justify-content:center;cursor:pointer">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
@@ -1067,6 +1114,7 @@ html, body {
           </button>
         </div>
       </div>
+
 
       <button type="button" id="btnLoginSubmit" class="holo-submit" onclick="doLogin()">ĐĂNG NHẬP</button>
 

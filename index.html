@@ -644,14 +644,13 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
   }
 }
 /* =========================================================
-   GIAO DIỆN CHUYÊN NGHIỆP TÔNG BE ẤM (#F5F5DC) ĐỒNG BỘ 100%
+   TỐI ƯU HOÀN THIỆN BỐ CỤC & THẨM MỸ TÔNG BE ẤM (#F5F5DC)
    ========================================================= */
 
 /* 1. Nền chính Be ấm (#F5F5DC) & Bỏ khung bao thanh công cụ */
 .cam-stage {
-  background: radial-gradient(circle at 50% 30%, #fafae8 0%, #f5f5dc 65%, #e6e2c3 100%) !important;
+  background: radial-gradient(circle at 50% 35%, #faf9ea 0%, #f5f5dc 65%, #e8e3c5 100%) !important;
 }
-
 .pill-bar,
 .folder-drawer,
 .bottom-hud {
@@ -662,31 +661,53 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
   box-shadow: none !important;
 }
 
-/* 2. Bảng Cài đặt & CMS (#pan): Phủ kính kem ấm đồng bộ thay vì màu xanh tối cũ */
-.panel {
-  background: rgba(248, 246, 228, 0.94) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
-  border-top: 1.5px solid rgba(133, 77, 14, 0.25) !important;
-  box-shadow: 0 -10px 30px rgba(60, 45, 25, 0.14) !important;
-  border-radius: 22px 22px 0 0 !important;
-  padding: 14px 16px 20px !important;
+/* 2. Cân đối hàng tạo Folder mới để không bị cắt chữ trên màn hình dọc */
+.folder-drawer {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+.folder-drawer > div {
+  gap: 6px !important;
+}
+.folder-drawer input[type="text"] {
+  min-width: 0 !important;
+  flex: 1 !important;
+  padding: 9px 11px !important;
+  font-size: 12.5px !important;
+}
+.folder-drawer button {
+  padding: 9px 10px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
 }
 
-/* 3. Thanh thông tin tài khoản (#userAccountBar) sáng sạch, nổi rõ tên user */
+/* 3. Bảng Cài đặt & CMS (#pan) cân đối, thoáng và tinh tế */
+.panel {
+  background: rgba(250, 248, 232, 0.96) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-top: 1.5px solid rgba(133, 77, 14, 0.22) !important;
+  box-shadow: 0 -12px 32px rgba(60, 45, 25, 0.16) !important;
+  border-radius: 24px 24px 0 0 !important;
+  padding: 16px 14px 22px !important;
+}
+
+/* Thanh thông tin tài khoản */
 #userAccountBar {
-  background: rgba(255, 255, 255, 0.85) !important;
-  border: 1px solid rgba(133, 77, 14, 0.22) !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(120, 95, 75, 0.2) !important;
   border-radius: 12px !important;
   padding: 8px 12px !important;
-  box-shadow: 0 2px 8px rgba(60, 45, 25, 0.06) !important;
+  margin-bottom: 12px !important;
+  box-shadow: 0 2px 6px rgba(80, 65, 45, 0.05) !important;
 }
 #userAccountBar span {
   color: #15803d !important;
   font-weight: 800 !important;
 }
 
-/* 4. Toàn bộ chữ mặc định chuyển sang Nâu cà phê đậm (#2C221E) */
+/* 4. Toàn bộ chữ mặc định màu Nâu cà phê đậm (#2C221E) */
 .cam-stage,
 .pill-bar,
 .folder-drawer,
@@ -700,71 +721,97 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
   text-shadow: none !important;
 }
 
-/* 5. Thẻ Card nổi (ô chọn, ô nhập, tab, đĩa icon) tông trắng kem viền nâu mảnh */
+/* 5. Thẻ Card nổi (ô chọn, ô nhập, nút nhỏ) */
 .folder-drawer select,
 .folder-drawer input[type="text"],
 .panel select,
 .panel input[type="text"],
 .panel textarea,
-.panel .tab,
-.panel .tabs,
-.bottom-hud .tool-btn,
 .holo-lang-btn,
 #lblAppVer,
 #bStp,
 #msg {
-  background: rgba(255, 255, 255, 0.85) !important;
-  border: 1px solid rgba(120, 95, 75, 0.25) !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(120, 95, 75, 0.24) !important;
   color: #2c221e !important;
-  box-shadow: 0 3px 10px rgba(80, 65, 45, 0.07) !important;
+  border-radius: 11px !important;
+  box-shadow: 0 2px 8px rgba(80, 65, 45, 0.06) !important;
+}
+.folder-drawer input[type="text"]::placeholder,
+.panel input[type="text"]::placeholder {
+  color: #8c7d70 !important;
 }
 
-/* Thanh bao quanh 6 tab gọn gàng */
+/* 6. Tối ưu dãy 6 Tab cho gọn gàng, không bị chật chữ */
 .panel .tabs {
-  background: rgba(232, 227, 200, 0.65) !important;
+  background: rgba(230, 224, 196, 0.7) !important;
+  border: 1px solid rgba(120, 95, 75, 0.16) !important;
   padding: 4px !important;
   border-radius: 12px !important;
-  gap: 5px !important;
+  gap: 4px !important;
+  margin-bottom: 12px !important;
 }
 .panel .tab {
-  border-radius: 9px !important;
-  font-weight: 700 !important;
+  background: transparent !important;
+  border: none !important;
   box-shadow: none !important;
+  border-radius: 8px !important;
+  padding: 7px 4px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #57493e !important;
 }
-
-/* 6. Tab đang chọn & Nút chế độ đang chọn (1. Vị trí GPS) */
 .panel .tab.active,
 #btnModeGps.active,
 #btnModeManual.active {
   background: #854d0e !important;
-  border-color: #854d0e !important;
   color: #ffffff !important;
-  box-shadow: 0 3px 10px rgba(133, 77, 14, 0.28) !important;
+  box-shadow: 0 2px 8px rgba(133, 77, 14, 0.28) !important;
 }
-
-/* Nút chế độ chưa chọn (2. Add thủ công) đồng bộ nền sáng */
 #btnModeGps:not(.active),
 #btnModeManual:not(.active) {
-  background: rgba(255, 255, 255, 0.85) !important;
-  border: 1px solid rgba(120, 95, 75, 0.25) !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(120, 95, 75, 0.24) !important;
   color: #2c221e !important;
 }
 
-/* 7. Nút chụp ảnh chính ở giữa nổi bật sắc nét trên nền Be */
-.bottom-hud .shutter {
-  background: #ffffff !important;
-  border: 2.5px solid #854d0e !important;
-  box-shadow: 0 4px 14px rgba(133, 77, 14, 0.22) !important;
-}
-
-/* 8. Đồng bộ màu tất cả nút chức năng (loại bỏ hoàn toàn màu xanh dương cũ) */
+/* 7. Sửa lỗi chữ "Báo Cáo Drive" bị chìm màu vàng -> Nâu đất đậm rõ nét */
 .folder-pill,
 #lblDriveReport {
   color: #9a3412 !important;
   font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
 }
 
-/* Nút + Tạo, + Thêm, Xong, 4:3 */
+/* 8. Cân đối dãy 5 nút tròn ở đáy màn hình (ảnh 2) */
+.bottom-hud {
+  padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+}
+.bottom-hud .tool-btn {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(120, 95, 75, 0.22) !important;
+  box-shadow: 0 4px 12px rgba(80, 65, 45, 0.12) !important;
+  filter: none !important;
+}
+.bottom-hud .shutter {
+  width: 62px !important;
+  height: 62px !important;
+  background: #ffffff !important;
+  border: 2.5px solid #854d0e !important;
+  box-shadow: 0 6px 18px rgba(133, 77, 14, 0.24) !important;
+  filter: none !important;
+}
+.bottom-hud .shutter-in {
+  font-size: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* 9. Phân cấp màu sắc cho các nút chức năng */
 .panel .blue,
 .folder-drawer .blue,
 .pill-bar .blue {
@@ -772,18 +819,14 @@ textarea{width:100%;background:rgba(10,22,38,.9);border:1px solid rgba(125,211,2
   border: none !important;
   color: #ffffff !important;
 }
-
-/* Nút Thu gọn ▲ đồng bộ tông nâu trung tính */
 .folder-drawer button:not(.blue) {
   background: #57534e !important;
   color: #ffffff !important;
   border: none !important;
 }
-
-/* Nút Đăng xuất, Mở sheet, 1. Báo Cáo, 2. Chọn / Bỏ Chọn */
-#btnLogout { background: #b91c1c !important; color: #ffffff !important; }
+#btnLogout { background: #dc2626 !important; color: #ffffff !important; }
 #btnOpenSheet { background: #292524 !important; color: #ffffff !important; }
-#btnReportDrive { background: #15803d !important; color: #ffffff !important; }
+#btnReportDrive { background: #16a34a !important; color: #ffffff !important; }
 #btnToggleSelect { background: #d97706 !important; color: #ffffff !important; }
 
 </style>

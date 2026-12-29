@@ -1187,8 +1187,7 @@ html, body {
 
           <div class="login-box">
       <strong id="lblLoginTitle" class="neon-brand-title">MEDIA GROUP</strong>
-      <div class="neon-sub-title">Đăng nhập tài khoản hệ thống</div>
-
+  
             <div class="neon-field" id="fieldUser">
         <span class="neon-field-lbl">Tên đăng nhập</span>
         <input type="text" id="inpUser" placeholder="Nhập tài khoản..." autocomplete="username">
@@ -1632,7 +1631,7 @@ function applyLang() {
   var setTxt = function(id, val) { var el = document.getElementById(id); if (el) el.innerText = val; };
   setTxt("lblLoginTitle", t("appTitle"));
   setTxt("btnLoginSubmit", curLang === "vi" ? "Đăng nhập" : "Login");
-  if (document.getElementById("inpUser")) document.getElementById("inpUser").placeholder = curLang === "vi" ? "Nhập tài khoản..." : "Enter username...";
+  if (document.getElementById("inpUser")) document.getElementById("inpUser").placeholder = curLang === "vi" ? "..." : "Enter username...";
   if (document.getElementById("inpPass")) document.getElementById("inpPass").placeholder = "••••••••";
   setTxt("bCounter", t("captured") + " " + stagedPhotos.length + " " + t("photos"));
   setTxt("btnDoneReview", t("doneReview"));
